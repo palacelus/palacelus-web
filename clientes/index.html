@@ -3,22 +3,23 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#14223b;background:#f2f5fa;font:15px "Segoe UI",sans-serif}header{background:#0c203a;color:white}nav,main{max-width:1280px;margin:auto;padding:24px 4%}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav strong{font-size:23px;letter-spacing:-1px}nav span{color:#68e4ca}button,input,select{font:inherit;padding:11px 14px;border-radius:9px;border:1px solid #cbd6e4;background:white;color:#183150;min-width:0}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.94)}button:disabled{opacity:.5}nav button{color:#c7dcf4;background:none;border-color:#46617a;font-size:13px}h1{font-size:32px;letter-spacing:-1px;margin:12px 0 4px}h2{font-size:19px;margin:0 0 14px}p{line-height:1.5;margin:6px 0 18px;color:#485e78}section,aside,article{padding:22px;background:white;border:1px solid #dce5ef;border-radius:16px;margin:0 0 16px}form{display:flex;gap:10px;flex-wrap:wrap}form input{flex:1;min-width:160px}.primary{background:#0562c5;border:none;color:white}.grid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:22px}aside{align-self:start;background:#0d2644;color:white;position:sticky;top:15px}aside p{color:#c3d3e6}aside input,aside select,aside button{width:100%;margin:5px 0}aside button{color:#122642;background:#60ebc8;border:none}aside input{font:18px monospace;text-transform:uppercase}aside #screen{background:#061a30;color:#a9f8e3;margin:16px 0;padding:22px 12px;border-radius:12px;text-align:center;font-size:18px}article b{font-size:19px;overflow-wrap:anywhere}code{letter-spacing:.6px;font-size:16px;color:#0757b5}small{color:#61738d}article button{font-size:13px;padding:8px 10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.state{background:#edf2fb;color:#536887;padding:6px 10px;border-radius:14px;font-weight:600;font-size:13px}.Activo{color:#08624b;background:#dbfaec}.Suspendido,.Vencido{color:#983c1b;background:#fff1df}#notice{color:#9b3800}.test{border:1px dashed #adc0d1}#filter{max-width:180px}h3{font-size:15px}#rows{margin-top:12px}#screen.bad{color:#ffbe9b}label{font-size:14px}summary{cursor:pointer;margin:10px 0}details{font-size:14px;line-height:1.6} @media(max-width:880px){.grid{display:flex;flex-direction:column}aside{width:100%;position:static;order:-1}nav,main{padding:16px}}
 .unlink{background:#fff4f2;border-color:#efbeb7;color:#972c22}.unlink:hover{background:#ffe6e0}.wa{background:#087648;color:white;border-color:#087648}.wa:hover{background:#075b39}.contact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.contact span{font-variant-numeric:tabular-nums}#phone{flex-basis:230px}[hidden]{display:none!important}.grid{display:block;max-width:940px;margin:auto}#login{max-width:410px;margin:9vh auto;padding:28px}#login input,#login button{width:100%;flex-basis:100%}#notice{color:#9a2b25;margin:12px auto;max-width:940px}nav{flex-wrap:wrap}
+#dashboard{max-width:1080px}.grid{max-width:none}#summary{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:20px 0}.metric{background:white;text-align:left;font-size:13px;padding:13px 10px;border-radius:13px;border-top:4px solid var(--tone);display:flex;flex-direction:column;gap:5px}.metric strong{font-size:26px;color:var(--tone)}.metric[aria-pressed=true]{outline:2px solid var(--tone);outline-offset:1px;background:#fafdff}.soon{color:#824900;background:#fff0bb}.Vencido{color:#a42038;background:#ffe3e7}.Suspendido{color:#663992;background:#f1e6ff}.wa{padding:11px 14px}.toolbar{margin:18px 0 12px}.toolbar input{flex:1;max-width:320px}.toolbar select{max-width:100%}article p{margin-bottom:9px}article{box-shadow:0 3px 10px #18315008}article .actions{border-top:1px solid #e4ecf5;padding-top:13px}#filter{width:100%}.contact{overflow-wrap:anywhere}.metric:focus-visible,button:focus-visible{outline:3px solid #0078cf;outline-offset:2px}@media(max-width:850px){#summary{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){#summary{grid-template-columns:repeat(2,1fr)}.metric{flex-direction:row;justify-content:space-between;align-items:center}.metric strong{font-size:21px}.toolbar input{flex-basis:100%;max-width:none;order:-1}.wa{width:100%;order:3}#create>*{width:100%;flex-basis:100%}article,section{padding:15px}nav strong{font-size:19px}}
 </style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <header><nav><strong>PalaCelus · Clientes</strong><button id="logout" hidden>Cerrar sesión</button></nav></header>
 <div id="notice" role="alert"></div>
 <section id="login"><h1>Acceso privado</h1><p>Administración de PalaXuper</p>
 <form id="signin"><label for="email">Correo electrónico</label><input type="email" id="email" autocomplete="username" required>
 <label for="pass">Contraseña</label><input type="password" id="pass" autocomplete="current-password" required><button class="primary">Ingresar</button></form></section>
-<main hidden id="dashboard"><h1>Activaciones</h1><p>Un código por equipo. Los 30 días empiezan con el primer ingreso.</p>
+<main hidden id="dashboard"><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
 <div class="grid"><div><section><h2>Nuevo cliente</h2><form id="create"><input id="name" required maxlength="60" aria-label="Nombre del cliente" placeholder="Nombre o alias"><input id="phone" type="tel" maxlength="28" aria-label="WhatsApp con código de país" placeholder="WhatsApp · +54 9 11 1234 5678"><button class="primary">Generar código</button></form></section>
-<div class="line"><b id="total">Clientes</b><input id="filter" type="search" placeholder="Nombre o teléfono" aria-label="Buscar"></div><div id="rows"></div></div>
+<div class="line toolbar"><b id="total" aria-live="polite">Clientes</b><select id="sort" aria-label="Ordenar clientes"><option value="new">Más recientes</option><option value="date">Por vencimiento</option><option value="name">Por nombre</option></select><input id="filter" type="search" placeholder="Nombre, teléfono o código" aria-label="Buscar"></div><div id="rows"></div></div>
 </div></main>
 <script>
 const el=id=>document.getElementById(id)
 const base='https://pgbhltosxeywlrcqozzu.supabase.co',key='sb_publishable_aQq-Nh0sAhiuIs92yrabBA_6tf-spnl'
 let data=[],last='',token='',session=0
 function logout(){
- session++;token='';data=[];last='';el('rows').replaceChildren();el('create').reset();el('filter').value='';el('total').textContent='Clientes'
+ selected=0;el('summary').replaceChildren();session++;token='';data=[];last='';el('rows').replaceChildren();el('create').reset();el('filter').value='';el('total').textContent='Clientes'
  el('dashboard').hidden=el('logout').hidden=true;el('login').hidden=false;el('notice').textContent=''
 }
 function error(e){el('notice').textContent=e.message==='Failed to fetch'?'Revisá tu conexión e intentá nuevamente.':e.message}
@@ -47,21 +48,51 @@ el('signin').onsubmit=async e=>{
 }
 function make(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 function btn(text,f,cls){const b=make('button',text,cls);b.onclick=f;return b}
+let selected=0
+const groups=['Todos','Activos','Por vencer','Vencidos','Suspendidos','Sin activar']
+const tones=['#17417e','#087648','#995900','#b12941','#7537a1','#526780']
+function group(r,now){
+ if(r.paused||r.state==='Suspendido')return 4
+ if(!r.expires)return 5
+ if(r.state==='Vencido'||r.expires<=now)return 3
+ return r.expires-now<=259200?2:1
+}
+function dateAR(r,time=false){
+ return new Date(r.expires*1000).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',...(time?{timeStyle:'short'}:{})})
+}
 function whatsapp(r){
- const date=r.expires?new Date(r.expires*1000).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'}):''
- const msg='¡Hola, '+r.name+'! Te escribimos de PalaCelus. '+(r.state==='Vencido'?'Tu suscripción a PalaXuper venció el '+date+'. ¿Querés renovarla por 30 días?':r.state==='Activo'?'Tu suscripción a PalaXuper vence el '+date+'. ¿Querés renovarla por 30 días?':'¿Necesitás ayuda con tu suscripción a PalaXuper?')
- return 'https://wa.me/'+r.phone.slice(1)+'?text='+encodeURIComponent(msg)
+ const g=group(r,Date.now()/1000)
+ const intro='¡Hola, '+r.name+'! 👋 Somos de PalaCelus.\n\n'
+ const body=g===3?'Tu suscripción a PalaXuper venció el '+dateAR(r)+'. ¿Querés que la renovemos por 30 días para que puedas volver a disfrutarla?':g===1||g===2?'Tu suscripción a PalaXuper vence el '+dateAR(r)+'. ¿Querés renovarla por 30 días más para seguir disfrutándola sin interrupciones?':g===4?'Tu acceso a PalaXuper está suspendido. ¿Querés que revisemos juntos cómo reactivarlo?':'¿Pudiste activar PalaXuper? Si necesitás ayuda con el primer ingreso, estamos para darte una mano.'
+ const end=g<=3?'Si te interesa, respondé “Sí” y te pasamos los detalles. ¡Gracias por elegirnos! 😊':'¡Gracias por elegirnos! 😊'
+ return 'https://wa.me/'+r.phone.slice(1)+'?text='+encodeURIComponent(intro+body+'\n\n'+end)
 }
 function render(){
  const box=el('rows');box.replaceChildren()
- el('total').textContent='Clientes ('+data.length+') · Activos '+data.filter(r=>r.state==='Activo').length
- for(const r of data.filter(r=>r.name.toLowerCase().includes(el('filter').value.toLowerCase()) || (r.phone && r.phone.includes(el('filter').value.replace(/[ ()-]/g,''))))){
+ const now=Date.now()/1000, counts=[data.length,0,0,0,0,0]
+ for(const r of data){const g=group(r,now);counts[g]++;if(g===2)counts[1]++}
+ const summary=el('summary');summary.replaceChildren()
+ groups.forEach((name,i)=>{
+  const b=btn(name,()=>{selected=i;if(i===2)el('sort').value='date';render();summary.children[i].focus({preventScroll:true})},'metric')
+  b.style.setProperty('--tone',tones[i]);b.setAttribute('aria-pressed',String(i===selected));b.append(make('strong',counts[i]));summary.append(b)
+ })
+ const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[ ()+\-]/g,'')
+ const q=norm(el('filter').value)
+ const rows=data.filter(r=>{
+  const g=group(r,now)
+  return (!selected||selected===g||(selected===1&&g===2))&&[r.name,r.phone||'',r.code].some(v=>norm(v).includes(q))
+ })
+ if(el('sort').value==='name')rows.sort((a,b)=>a.name.localeCompare(b.name,'es'))
+ if(el('sort').value==='date')rows.sort((a,b)=>(a.expires||Infinity)-(b.expires||Infinity))
+ el('total').textContent=rows.length+(rows.length===1?' cliente':' clientes')
+ for(const r of rows){
+  const g=group(r,now)
   const card=make('article',''),line=make('div','','line'),actions=make('div','','actions')
-  line.append(make('b',r.name),make('span',r.state,'state '+r.state));card.append(line)
-  const info=(r.bound?'Equipo vinculado':'Sin equipo')+' · '+(r.expires?'Vencimiento '+new Date(r.expires*1000).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}):'30 días disponibles')
+  line.append(make('b',r.name),make('span',g===2?'Por vencer · '+(r.expires-now<3600?'menos de 1 h':Math.ceil((r.expires-now)/3600)+' h'):g===3?'Vencido':r.state,'state '+(g===2?'soon':g===3?'Vencido':r.state)));card.append(line)
+  const info=(r.bound?'Equipo vinculado':'Sin equipo')+' · '+(r.expires?(g===3?'Venció el ':'Vencimiento ')+dateAR(r,true)+' (Argentina)':'30 días desde el primer ingreso')
   card.append(make('p',info),make('code',r.code))
   const contact=make('div','','contact')
-  if(r.phone)contact.append(make('span',r.phone),btn(r.state==='Vencido'?'WhatsApp · Avisar vencimiento':'WhatsApp',()=>window.open(whatsapp(r),'_blank','noopener,noreferrer'),'wa'))
+  if(r.phone)contact.append(make('span',r.phone),btn(g<=3?'WhatsApp · Consultar renovación':'WhatsApp · Contactar',()=>window.open(whatsapp(r),'_blank','noopener,noreferrer'),'wa'))
   contact.append(btn(r.phone?'Editar teléfono':'Agregar teléfono',()=>{
    const phone=prompt('WhatsApp de '+r.name+' con código de país. Ejemplo argentino +54 9 11 1234 5678. Dejalo vacío para quitarlo.',r.phone||'')
    if(phone!==null&&phone!==r.phone)admin({op:'phone',id:r.id,phone})
@@ -82,11 +113,11 @@ function render(){
 }
 async function admin(body={op:'list'}){
  try{const j=await post('admin',body);el('notice').textContent='';const raw=JSON.stringify(j.rows)
- if(last!==raw){data=j.rows;last=raw;render()}
+ if(last!==raw||Math.floor(Date.now()/60000)!==render.minute){data=j.rows;last=raw;render.minute=Math.floor(Date.now()/60000);render()}
  return true
  }catch(e){error(e)}
 }
-el('create').onsubmit=async e=>{e.preventDefault();el('filter').value='';if(await admin({op:'create',name:el('name').value,phone:el('phone').value}))el('create').reset()}
-el('filter').oninput=render
+el('create').onsubmit=async e=>{e.preventDefault();selected=0;el('sort').value='new';el('filter').value='';if(await admin({op:'create',name:el('name').value,phone:el('phone').value}))el('create').reset()}
+el('sort').onchange=el('filter').oninput=render
 setInterval(()=>{if(token&&!document.hidden)admin()},30000)
 </script></html>
