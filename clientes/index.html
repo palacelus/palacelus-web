@@ -28,32 +28,72 @@
 const el=id=>document.getElementById(id)
 const base='https://pgbhltosxeywlrcqozzu.supabase.co',key='sb_publishable_aQq-Nh0sAhiuIs92yrabBA_6tf-spnl'
 let data=[],last='',token='',session=0
+const storageKey='pala.admin.session'
+let refresh='',expires=0,renewing=null
+function remember(j){
+ token=j.access_token
+ refresh=j.refresh_token
+ expires=Number(j.expires_at)*1000||Date.now()+Number(j.expires_in||3600)*1000
+ try{sessionStorage.setItem(storageKey,JSON.stringify({token,refresh,expires}))}catch{}
+}
 function logout(){
+ refresh='';expires=0;renewing=null
+ try{sessionStorage.removeItem(storageKey)}catch{}
  versions={};el('releaseForm').reset();el('currentRelease').textContent='';el('withdraw').hidden=true;selected=0;el('summary').replaceChildren();session++;token='';data=[];last='';el('rows').replaceChildren();el('create').reset();el('filter').value='';el('total').textContent='Clientes'
  el('dashboard').hidden=el('logout').hidden=true;el('login').hidden=false;el('notice').textContent=''
 }
 function error(e){el('notice').textContent=e.message==='Failed to fetch'?'Revisá tu conexión e intentá nuevamente.':e.message}
-async function post(path,body){
+async function renew(){
+ if(renewing)return renewing
+ const id=session
+ renewing=(async()=>{
+  const r=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',cache:'no-store',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})})
+  const j=await r.json()
+  if(id!==session)throw Error('Sesión cerrada.')
+  if([400,401,403].includes(r.status)){logout();throw Error('La sesión venció. Volvé a ingresar.')}
+  if(!r.ok||!j.access_token||!j.refresh_token)throw Error('No se pudo renovar la sesión. Reintentá en un momento.')
+  remember(j)
+ })()
+ try{await renewing}finally{if(id===session)renewing=null}
+}
+async function post(path,body,retry=true){
  if(!base||!key)throw Error('Configuración de acceso pendiente.')
  const id=session,auth=path==='login'
+ if(!auth&&refresh&&expires<Date.now()+60000)await renew()
+ if(id!==session)throw Error('Sesión cerrada.')
+ const sent=token
  const r=await fetch(base+(auth?'/auth/v1/token?grant_type=password':path==='version'?'/rest/v1/rpc/pala_editar_version':'/rest/v1/rpc/pala_admin'),{method:'POST',cache:'no-store',headers:{apikey:key,'Content-Type':'application/json',...(auth?{}:{Authorization:'Bearer '+token})},body:JSON.stringify(auth?body:{req:body})})
  const j=await r.json()
  if(id!==session)throw Error('Sesión cerrada.')
  if(!r.ok){
+  if(!auth&&r.status===401&&retry&&refresh){
+   if(sent===token)await renew()
+   if(id!==session)throw Error('Sesión cerrada.')
+   return post(path,body,false)
+  }
   if(!auth&&[401,403].includes(r.status))logout()
   throw Error(auth?'No se pudo iniciar sesión.':r.status===404?'Falta configurar la base de clientes.':r.status===400&&j.code==='P0001'?j.message:'Acceso no disponible. Volvé a ingresar.')
  }
  return j
 }
-el('logout').onclick=logout
+el('logout').onclick=()=>{
+ const access=token
+ logout()
+ if(access)fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+access}}).catch(()=>{})
+}
+async function openPanel(){
+ const id=session
+ if(await admin()&&id===session&&token){el('login').hidden=true;el('dashboard').hidden=el('logout').hidden=false}
+}
 el('signin').onsubmit=async e=>{
  e.preventDefault()
  const b=e.target.querySelector('button');b.disabled=true
  try{
+ if(token)logout()
+ session++;renewing=null
  const j=await post('login',{email:el('email').value.trim(),password:el('pass').value})
- token=j.access_token
- if(await admin()){el('login').hidden=true;el('dashboard').hidden=el('logout').hidden=false}
- else token=''
+ remember(j)
+ await openPanel()
  }catch(e){error(e)}finally{el('pass').value='';b.disabled=false}
 }
 function make(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
@@ -151,5 +191,16 @@ async function admin(body={op:'list'}){
 }
 el('create').onsubmit=async e=>{e.preventDefault();selected=0;el('sort').value='new';el('filter').value='';if(await admin({op:'create',name:el('name').value,phone:el('phone').value}))el('create').reset()}
 el('sort').onchange=el('filter').oninput=render
-setInterval(()=>{if(token&&!document.hidden)admin()},30000)
+function syncPanel(){
+ if(token&&!document.hidden)openPanel()
+}
+try{
+ const saved=JSON.parse(sessionStorage.getItem(storageKey))
+ if(saved?.token&&saved.refresh){
+  token=saved.token;refresh=saved.refresh;expires=Number(saved.expires)||0
+  openPanel()
+ }
+}catch{}
+document.addEventListener('visibilitychange',syncPanel)
+setInterval(syncPanel,30000)
 </script></html>
