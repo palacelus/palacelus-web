@@ -22,8 +22,8 @@
 <label class="wide">Novedades visibles para el cliente<textarea id="vNotes" maxlength="600" required></textarea></label>
 <label class="mandatory"><input id="vForce" type="checkbox">Obligatoria · bloquea el ingreso en versiones anteriores, incluida la 0.6</label>
 <button class="primary" id="publish">Publicar aviso</button><button type="button" class="unlink" id="withdraw" hidden>Retirar aviso</button></form></details>
-<div class="grid"><div><section><h2>Nuevo cliente</h2><form id="create"><input id="name" required maxlength="60" aria-label="Nombre del cliente" placeholder="Nombre o alias"><input id="phone" type="tel" maxlength="28" aria-label="WhatsApp con código de país" placeholder="WhatsApp · +54 9 11 1234 5678"><button class="primary" id="paidCode" type="submit">Generar código · 30 días</button>
-<button id="trialCode" type="submit" hidden>Generar prueba única · 2 h</button>
+<div class="grid"><div><section><h2>Nuevo cliente</h2><form id="create"><input id="name" required maxlength="60" aria-label="Nombre del cliente" placeholder="Nombre o alias"><input id="phone" type="tel" maxlength="28" aria-label="WhatsApp con código de país" placeholder="WhatsApp · +54 9 11 1234 5678"><button id="trialCode" type="submit" hidden>Generar prueba única · 2 h</button>
+<button class="primary" id="paidCode" type="submit">Generar código · 30 días</button>
 <small id="demoHint" hidden>Una prueba por instalación. Las 2 horas empiezan al activar el código. Al vencer se bloquean nuevos ingresos. Una reproducción abierta puede continuar.</small></form></section>
 <div class="line toolbar"><b id="total" aria-live="polite">Clientes</b><select id="sort" aria-label="Ordenar clientes"><option value="new">Más recientes</option><option value="date">Por vencimiento</option><option value="name">Por nombre</option></select><input id="filter" type="search" placeholder="Nombre, teléfono o código" aria-label="Buscar"></div><div id="rows"></div></div>
 </div></main>
@@ -150,6 +150,18 @@ function render(){
   card.append(make('p',info),make('code',r.code))
   const contact=make('div','','contact')
   if(r.phone)contact.append(make('span',r.phone),btn(g<=3?'WhatsApp · Consultar renovación':'WhatsApp · Contactar',()=>window.open(whatsapp(r),'_blank','noopener,noreferrer'),'wa'))
+  if(r.canRename)contact.append(btn('Editar nombre',async ()=>{
+   const value=prompt('Nombre o alias del cliente (hasta 60 caracteres)',r.name)
+   if(value===null)return
+   const name=value.trim()
+   if(name===r.name)return
+   if(!name||[...name].length>60)return alert('Ingresá un nombre de 1 a 60 caracteres.')
+   const query=el('filter').value
+   if(await admin({op:'rename',id:r.id,previous:r.name,name})&&query&&el('filter').value===query){
+    el('filter').value=name
+    render()
+   }
+  }))
   contact.append(btn(r.phone?'Editar teléfono':'Agregar teléfono',()=>{
    const phone=prompt('WhatsApp de '+r.name+' con código de país. Ejemplo argentino +54 9 11 1234 5678. Dejalo vacío para quitarlo.',r.phone||'')
    if(phone!==null&&phone!==r.phone)admin({op:'phone',id:r.id,phone})
@@ -157,8 +169,8 @@ function render(){
   card.append(contact)
   const change=(op,msg)=>{if(!msg||confirm(msg+' · '+r.name))admin({op,id:r.id,link:r.link})}
   actions.append(btn('Copiar',async e=>{try{await navigator.clipboard.writeText(r.code);e.target.textContent='Copiado'}catch{prompt('Copiá el código',r.code)}}))
-  if(r.state==='Vencido'||r.paused)actions.append(btn('Nuevo código · 30 días',()=>change('reissue','¿Invalidar el código anterior y comenzar 30 días al activar el nuevo? Se quita la suspensión y se reemplaza el plazo anterior.'),'primary'))
   if(r.expires)actions.append(btn(r.demo?'Pasar a 30 días':'Renovar 30 días',()=>change('renew',r.demo?'¿Convertir la demo en un plan de 30 días? Se conserva el tiempo restante y el mismo código.':'¿Sumar 30 días?'),'primary'))
+  if(r.state==='Vencido'||r.paused)actions.append(btn('Nuevo código · 30 días',()=>change('reissue','¿Invalidar el código anterior y comenzar 30 días al activar el nuevo? Se quita la suspensión y se reemplaza el plazo anterior.'),'primary'))
   actions.append(btn(r.paused?'Reactivar':'Suspender',()=>change(r.paused?'resume':'pause')))
   if(r.bound&&(!r.demo||g===3||r.paused))actions.append(btn('Eliminar dispositivo',()=>change('unlink','¿Desvincular este dispositivo? Se conservan el cliente, el código y el vencimiento. Si el código está activo, podrá usarse de nuevo.'),'unlink'))
   if(!r.demo&&r.bound&&r.state==='Activo')actions.append(btn('Cambiar equipo',()=>change('reset','¿Desvincular el equipo e invalidar el código anterior? Se conserva el vencimiento.')))
@@ -199,7 +211,8 @@ async function admin(body={op:'list'}){
 el('create').onsubmit=async e=>{
  e.preventDefault()
  const trial=e.submitter===el('trialCode')
- if(el('paidCode').disabled||trial&&el('trialCode').hidden)return
+ if(trial&&el('trialCode').hidden)return
+ if(el('paidCode').disabled)return
  el('paidCode').disabled=el('trialCode').disabled=true
  try{
   selected=0;el('sort').value='new';el('filter').value=''
