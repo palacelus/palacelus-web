@@ -115,6 +115,10 @@ function render(){
   actions.append(btn(r.paused?'Reactivar':'Suspender',()=>change(r.paused?'resume':'pause')))
   if(r.bound)actions.append(btn('Eliminar dispositivo',()=>change('unlink','¿Desvincular este dispositivo? Se conservan el cliente, el código y el vencimiento. Si el código está activo, podrá usarse de nuevo.'),'unlink'))
   if(r.bound&&r.state==='Activo')actions.append(btn('Cambiar equipo',()=>change('reset','¿Desvincular el equipo e invalidar el código anterior? Se conserva el vencimiento.')))
+  if(r.canDelete)actions.append(btn('Eliminar cliente',()=>{
+   if(confirm('¿Eliminar definitivamente a '+r.name+' (código '+r.code+')? Se borrará su ficha y perderá el acceso en la próxima validación. Esta acción no se puede deshacer.'))
+    admin({op:'delete',id:r.id,name:r.name,code:r.code,link:r.link})
+  },'unlink'))
   card.append(actions)
   if(r.bound&&r.paused)card.append(make('p','Para usar el código de otro cliente en este equipo, elegí Eliminar dispositivo. Para el mismo cliente, usá Nuevo código.'))
   box.append(card)
