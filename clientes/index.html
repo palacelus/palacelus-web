@@ -7,6 +7,7 @@
 #releases{background:white;border:1px solid #dce5ef;border-radius:14px;padding:16px;margin-bottom:16px;color:#183150}#releases summary{cursor:pointer;font-weight:650}#releaseForm label{display:grid;gap:6px;flex:1;min-width:150px}#releaseForm .wide{flex-basis:100%}#releaseForm textarea{font:inherit;border:1px solid #cbd6e4;border-radius:9px;padding:12px;min-height:72px}#currentRelease{overflow-wrap:anywhere;margin:12px 0}#releaseForm input{min-width:0;width:100%}#releaseForm .mandatory{display:flex;align-items:center;flex-basis:100%}#releaseForm input[type=checkbox]{flex:none;width:20px;height:20px}#trialCode{background:#e1f6ef;color:#06583e;border-color:#79cbb3}#trialCode:hover{background:#c7efdf}#demoHint{color:#455a70;line-height:1.45;flex-basis:100%}
 .extend{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.extend select,#term{width:auto;max-width:100%;padding:10px}#termBox{font-weight:600}
 #business{margin-bottom:20px}#business summary{font-weight:700;cursor:pointer;padding:12px 0;color:#164878}#wallet{background:#0a3a57;color:white;border-radius:12px;padding:18px;font-weight:700}#ledger{max-height:320px;overflow:auto;font-variant-numeric:tabular-nums}#ledger p{padding:10px 0;border-bottom:1px solid #e5ebef;margin:0}#accessBox{color:#14223b;border:0;border-radius:16px;padding:24px;max-width:min(92vw,470px)}#accessBox::backdrop{background:#10203899}#credentials{width:100%;padding:10px;font-size:15px;margin-bottom:14px}#vendors article{overflow-wrap:anywhere}
+#pwLabel,#resetForm label{display:grid;gap:6px;font-weight:600}#resetKey{max-width:min(92vw,430px);border:0;border-radius:18px;color:#14223b}#resetKey::backdrop{background:#10203899}#resetForm{display:grid;gap:12px}#pwNotice{color:#834200}
 </style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <header><nav><strong id="brand">PalaCelus · Clientes</strong><button id="logout" hidden>Cerrar sesión</button></nav></header>
 <div id="notice" role="alert"></div>
@@ -17,13 +18,13 @@
 <div id="wallet" hidden></div>
 <div id="setupNotice" hidden><h2>Mis revendedores</h2><p>El servidor todavía no habilitó el registro. Ejecutá Activar clientes.cmd en la carpeta PalaCelus TV 1.0, pegá la actualización en Supabase y presioná Run. Después recargá esta página.</p></div>
 <details id="partners" open><summary>Mis revendedores</summary>
-<h2>Registrar revendedor</h2><p>Ingresá su nombre y elegí un usuario. Al crear la cuenta vas a ver la clave automática una sola vez.</p>
+<h2>Registrar revendedor</h2><p>Elegí el usuario y la clave. Si dejás la clave vacía se genera una automática.</p>
 <p>1 crédito equivale a 30 días. Cargá el saldo después de cobrar. Las pruebas no consumen créditos.</p><p><a href="?revendedor" target="_blank" rel="noopener">Abrir panel de revendedores</a></p>
-<form id="enroll"><input id="alias" autocomplete="off" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" autocomplete="off" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><button class="primary">Crear cuenta y generar clave</button></form>
-<div id="vendors"></div></details>
+<form id="enroll"><input id="alias" autocomplete="off" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" autocomplete="off" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><label id="pwLabel">Clave personalizada (opcional)<input id="sellerPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></label><button class="primary">Crear cuenta</button></form>
+<p id="pwNotice" hidden>Para elegir una clave, ejecutá Activar clientes.cmd y aplicá la actualización en Supabase. Hasta entonces solo se generan claves automáticas.</p><div id="vendors"></div></details>
 <details><summary>Movimientos de créditos</summary><p>Últimos 100 movimientos · Hora argentina</p><div id="ledger"></div></details>
 </section>
-<dialog id="accessBox"><h2>Acceso del revendedor</h2><p>La clave se muestra una sola vez. Compartila en privado.</p><textarea readonly id="credentials" rows="5" aria-label="Datos de acceso"></textarea><div class="actions"><button type="button" class="primary" id="copyLogin">Copiar acceso</button><button type="button" id="closeLogin">Cerrar</button></div></dialog><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
+<dialog id="resetKey"><form id="resetForm"><h2 id="resetTitle">Nueva clave</h2><p>Al guardar se cerrarán las sesiones del revendedor. Dejá el campo vacío para generar una clave automática.</p><label>Clave personalizada<input id="nextPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></label><button class="primary">Guardar clave</button><button id="cancelKey" type="button">Cancelar</button></form></dialog><dialog id="accessBox"><h2>Acceso del revendedor</h2><p>La clave se muestra una sola vez. Compartila en privado.</p><textarea readonly id="credentials" rows="5" aria-label="Datos de acceso"></textarea><div class="actions"><button type="button" class="primary" id="copyLogin">Copiar acceso</button><button type="button" id="closeLogin">Cerrar</button></div></dialog><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
 <details id="releases"><summary>Actualizaciones de PalaCelus TV</summary>
 <p id="currentRelease" role="status">Consultando…</p>
 <p>Primero subí el APK firmado a GitHub Releases de palacelus-web o a /actualizaciones/ en tu dominio. Pegá el enlace directo al archivo. El aviso se muestra al abrir el menú desde la versión 1.0.</p>
@@ -60,6 +61,8 @@ function showPartners(j){
  el('business').hidden=isSeller&&!j.account
  el('setupNotice').hidden=isSeller||owner
  el('partners').hidden=!owner
+ el('pwNotice').hidden=!owner||!!j.customKey
+ el('sellerPassword').disabled=!j.customKey
  el('wallet').hidden=!j.account
  if(j.account){
   balance=j.account.balance
@@ -70,7 +73,7 @@ function showPartners(j){
   el('copyLogin').textContent='Copiar acceso'
   el('accessBox').showModal()
  }
- const fingerprint=JSON.stringify([j.resellers,j.ledger])
+ const fingerprint=JSON.stringify([j.customKey,j.resellers,j.ledger])
  if(partnerCache===fingerprint)return
  partnerCache=fingerprint
  el('vendors').replaceChildren()
@@ -89,6 +92,13 @@ function showPartners(j){
   actions.append(btn(v.enabled?'Suspender cuenta':'Habilitar cuenta',()=>{
    if(confirm((v.enabled?'¿Cerrar las sesiones de @':'¿Habilitar a @')+v.user+'? Sus clientes conservan el servicio.'))admin({op:'estado',seller:v.id,enabled:!v.enabled})
   }),btn('Nueva clave',()=>{
+   if(j.customKey){
+    keyTarget=v.id
+    el('resetTitle').textContent='Nueva clave para @'+v.user
+    el('nextPassword').value=''
+    el('resetKey').showModal()
+    return
+   }
    if(confirm('¿Invalidar la clave y cerrar las sesiones de @'+v.user+'?'))admin({op:'clave',seller:v.id})
   }))
   card.append(actions);el('vendors').append(card)
@@ -100,10 +110,27 @@ function showPartners(j){
  }
  if(!j.ledger?.length)el('ledger').textContent='Todavía no hay movimientos.'
 }
+let keyTarget=null
+function validKey(value){
+ if(!value||value===value.trim()&&[...value].length>=10&&new TextEncoder().encode(value).length<=72)return true
+ alert('Usá al menos 10 caracteres, hasta 72 bytes, sin espacios al principio ni al final.')
+ return false
+}
+el('cancelKey').onclick=()=>el('resetKey').close()
+el('resetKey').onclose=()=>{el('nextPassword').value='';keyTarget=null}
+el('resetForm').onsubmit=async e=>{
+ e.preventDefault()
+ const password=el('nextPassword').value
+ if(!validKey(password)||!keyTarget)return
+ const seller=keyTarget
+ el('resetKey').close()
+ await admin({op:'clave',seller,password})
+}
 el('enroll').onsubmit=async e=>{
  e.preventDefault()
  const b=e.target.querySelector('button');b.disabled=true
- try{if(await admin({op:'alta',name:el('alias').value,user:el('handle').value}))el('enroll').reset()}finally{b.disabled=false}
+ const password=el('sellerPassword').value
+ try{if(validKey(password)&&await admin({op:'alta',password,name:el('alias').value,user:el('handle').value}))el('enroll').reset()}finally{b.disabled=false}
 }
 el('copyLogin').onclick=async()=>{
  try{await navigator.clipboard.writeText(el('credentials').value);el('copyLogin').textContent='Copiado'}catch{el('credentials').select()}
@@ -115,7 +142,7 @@ async function sellerPost(op,params){
  const r=await fetch(base+'/rest/v1/rpc/pala_revendedor',{method:'POST',cache:'no-store',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({req:{...params,op,session:token}})})
  const j=await r.json()
  if(id!==session)throw Error('Sesión cerrada.')
- if(!r.ok){
+ if(!r.ok||j.denied){
   if([401,403].includes(r.status)&&op!=='login')logout()
   throw Error(j.code==='P0001'?j.message:op==='login'?'Revisá tu usuario y clave o consultá al administrador.':'Acceso no disponible. Volvé a ingresar.')
  }
@@ -130,6 +157,7 @@ function remember(j){
  try{sessionStorage.setItem(storageKey,JSON.stringify({token,refresh,expires}))}catch{}
 }
 function logout(){
+ el('sellerPassword').value='';if(el('resetKey').open)el('resetKey').close()
  partnerCache='';balance=0;el('vendors').replaceChildren();el('ledger').replaceChildren();el('wallet').textContent='';el('credentials').value='';if(el('accessBox').open)el('accessBox').close()
  refresh='';expires=0;renewing=null
  try{sessionStorage.removeItem(storageKey)}catch{}
