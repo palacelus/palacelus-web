@@ -111,7 +111,7 @@ function devicePanel(r,refreshOwner,owner){
   const d=r.devices[i],line=make('div','','device')
   let info='Equipo '+(i+1)+' · '
   if(!d)info+='Disponible'
-  else info+=(d.version?'App '+d.version+' · ':'')+(d.seen?'Última validación '+dateAR({expires:d.seen},true)+' (Argentina)':'Vinculado · Sin fecha registrada')
+  else info+=(d.version?'App '+d.version+' · ':'')+(d.seen?'Última validación '+dateAR({expires:d.seen},true)+' (Argentina)':'Vinculado · La fecha se mostrará en la próxima validación')
   line.append(make('span',info))
   if(d&&(!r.demo||r.paused||r.expires<=now))line.append(btn('Desvincular',()=>manage('unlink',d),'unlink'))
   box.append(line)
@@ -180,7 +180,7 @@ function showPartners(j){
      list.replaceChildren()
      if(!result.customers.length)list.append(make('p','Sin clientes.'))
      for(const client of result.customers){
-      list.append(make('b',client.name+' · '+client.code),devicePanel(client,showDevices,v.id))
+      list.append(make('b',client.name+' · '+client.code+(client.expires?' · Vencimiento '+dateAR(client,true)+' (Argentina)':' · Sin activar')),devicePanel(client,showDevices,v.id))
      }
      list.hidden=false
     }catch(e){error(e)}
