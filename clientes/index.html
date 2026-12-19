@@ -10,6 +10,7 @@
 #pwLabel,#resetForm label{display:grid;gap:6px;font-weight:600}#resetKey{max-width:min(92vw,430px);border:0;border-radius:18px;color:#14223b}#resetKey::backdrop{background:#10203899}#resetForm{display:grid;gap:12px}#pwNotice{color:#834200}
 #downloadBox{margin:16px 0;border:1px solid #bfdbdf;border-radius:14px;padding:16px;background:#f2fbfa}#downloadBox h2{margin:0;font-size:19px}#downloadBox .dlrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #d3e6e8;padding:12px 0}#downloadBox .dlrow div{min-width:0}#downloadBox small{display:block;font-weight:600;color:#38576a;margin-bottom:4px}#downloadBox a{color:#07588c;overflow-wrap:anywhere}#downloadBox button{flex:none;padding:10px 12px}#dlNumber{font-size:26px;letter-spacing:2px;color:#06584e}#dlStatus{color:#07594f}#downloadBox .actions{margin-top:12px;align-items:center}@media(max-width:520px){#downloadBox .dlrow{align-items:flex-start;flex-wrap:wrap}#downloadBox .dlrow div{max-width:100%}}
 #dashboard .lookup{display:grid;gap:6px;flex:1 1 270px;font-weight:600;min-width:0}#dashboard .lookup input{width:100%;max-width:none;flex:auto;min-width:0;box-sizing:border-box}#dashboard .lookup input:focus{outline:2px solid #1678cf;outline-offset:2px}#vendors article[hidden]{display:none}.vendorTools{margin:22px 0 10px;align-items:center}.vendorTools b{color:#164878;font-size:14px}@media(max-width:560px){#dashboard .lookup{flex-basis:100%;order:-1}}
+.devices{background:#f4f8fc;padding:12px;border:1px solid #d9e4ee;border-radius:12px;margin:12px 0}.devices .device{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #d9e4ee;margin-top:8px}.device span{flex:1 1 205px;font-size:14px}.devices button{font-size:14px;padding:9px 12px}.devices small{display:block;margin-top:8px;color:#475569}.deviceList{max-height:440px;overflow:auto}
 </style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <header><nav><strong id="brand">PalaCelus · Clientes</strong><button id="logout" hidden>Cerrar sesión</button></nav></header>
 <div id="notice" role="alert"></div>
@@ -88,6 +89,39 @@ function filterVendors(){
  el('vendorTotal').textContent=!vendorCards.length?'Sin revendedores':!shown?'Sin coincidencias':shown+' de '+vendorCards.length
 }
 el('vendorFilter').oninput=filterVendors
+function devicePanel(r,refreshOwner,owner){
+ const box=make('div','','devices'),limit=r.demo?1:2
+ const used=r.devices.filter(Boolean).length
+ box.append(make('b','Dispositivos · '+used+' de '+limit))
+ const now=Date.now()/1000
+ async function manage(op,d){
+  const text=op==='unlink'?'¿Desvincular el equipo '+d.slot+'? Se libera su lugar. El código no cambia.':'¿Invalidar el código actual y generar otro? Los equipos vinculados conservan el acceso.'
+  if(!confirm(r.name+' · '+text+' Se conserva el vencimiento y no se descuentan créditos.'))return
+  const query=el('filter').value
+  if(await admin({op,id:r.id,code:r.code,link:d?.link,keep:!d,owner})){
+   if(refreshOwner)await refreshOwner()
+   else if(op==='reset'){
+    const updated=data.find(c=>c.id===r.id)
+    if(updated&&query&&query===el('filter').value){el('filter').value=updated.code;render()}
+    if(updated)el('notice').textContent='Nuevo código de '+r.name+' · '+updated.code+' · Mismo vencimiento'
+   }
+  }
+ }
+ for(let i=0;i<limit;i++){
+  const d=r.devices[i],line=make('div','','device')
+  let info='Equipo '+(i+1)+' · '
+  if(!d)info+='Disponible'
+  else info+=(d.version?'App '+d.version+' · ':'')+(d.seen?'Última validación '+dateAR({expires:d.seen},true)+' (Argentina)':'Vinculado · Sin fecha registrada')
+  line.append(make('span',info))
+  if(d&&(!r.demo||r.paused||r.expires<=now))line.append(btn('Desvincular',()=>manage('unlink',d),'unlink'))
+  box.append(line)
+ }
+ if(!r.demo&&r.expires>now){
+  box.append(btn('Cambiar solo el código',()=>manage('reset',null)))
+  box.append(make('small','Sin cargo ni cambio de fecha. Si reinstalaste la app, desvinculá el equipo anterior para liberar su lugar.'))
+ }
+ return box
+}
 function showPartners(j){
  const owner=Array.isArray(j.resellers)
  el('business').hidden=isSeller&&!j.account
@@ -106,7 +140,7 @@ function showPartners(j){
   el('copyLogin').textContent='Copiar acceso'
   el('accessBox').showModal()
  }
- const fingerprint=JSON.stringify([j.shortKey,j.resellers,j.ledger])
+ const fingerprint=JSON.stringify([j.twoDevices,j.shortKey,j.resellers,j.ledger])
  if(partnerCache===fingerprint)return
  partnerCache=fingerprint
  vendorCards=[]
@@ -136,7 +170,25 @@ function showPartners(j){
    alert('Aplicá la actualización de Activar clientes.cmd en Supabase para cambiar la clave.')
   }))
   vendorCards.push({card,name:vendorText(v.name),user:vendorText(v.user)})
-  card.append(actions);el('vendors').append(card)
+  card.append(actions)
+  if(j.twoDevices){
+   const list=make('div','','deviceList')
+   list.hidden=true
+   async function showDevices(){
+    try{
+     const result=await post('admin',{op:'equipos',seller:v.id})
+     list.replaceChildren()
+     if(!result.customers.length)list.append(make('p','Sin clientes.'))
+     for(const client of result.customers){
+      list.append(make('b',client.name+' · '+client.code),devicePanel(client,showDevices,v.id))
+     }
+     list.hidden=false
+    }catch(e){error(e)}
+   }
+   actions.append(btn('Dispositivos',()=>{if(list.hidden)showDevices();else list.hidden=true}))
+   card.append(list)
+  }
+  el('vendors').append(card)
  }
  filterVendors()
  el('ledger').replaceChildren()
@@ -304,8 +356,9 @@ function render(){
   const g=group(r,now)
   const card=make('article',''),line=make('div','','line'),actions=make('div','','actions')
   line.append(make('b',r.name+(r.demo?' · Demo 2 h':'')),make('span',r.demo&&(g===1||g===2)?'Quedan '+Math.ceil((r.expires-now)/60)+' min':g===2?'Por vencer · '+(r.expires-now<3600?'menos de 1 h':Math.ceil((r.expires-now)/3600)+' h'):g===3?'Vencido':r.state,'state '+(g===2?'soon':g===3?'Vencido':r.state)));card.append(line)
-  const info=(r.bound?'Equipo vinculado · '+(versions[r.id]?'Última versión informada '+versions[r.id]:'Versión pendiente'):'Sin equipo')+' · '+(r.expires?(g===3?'Venció el ':'Vencimiento ')+dateAR(r,true)+' (Argentina)':r.demo?'2 horas desde el primer ingreso':((r.months||1)*30)+' días desde el primer ingreso')
+  const info=(r.devices?'':(r.bound?'Equipo vinculado · '+(versions[r.id]?'Última versión informada '+versions[r.id]:'Versión pendiente'):'Sin equipo')+' · ')+(r.expires?(g===3?'Venció el ':'Vencimiento ')+dateAR(r,true)+' (Argentina)':r.demo?'2 horas desde el primer ingreso':((r.months||1)*30)+' días desde el primer ingreso')
   card.append(make('p',info),make('code',r.code))
+  if(r.devices)card.append(devicePanel(r))
   const contact=make('div','','contact')
   if(r.phone)contact.append(make('span',r.phone),btn(g<=3?'WhatsApp · Consultar renovación':'WhatsApp · Contactar',()=>window.open(whatsapp(r),'_blank','noopener,noreferrer'),'wa'))
   if(r.canRename)contact.append(btn('Editar nombre',async ()=>{
@@ -339,16 +392,16 @@ function render(){
    },'primary')
    row.append(term,add);actions.append(row)
   }else if(r.expires)actions.append(btn(r.demo?'Pasar a 30 días':'Renovar 30 días',()=>change('renew',r.demo?'¿Convertir la demo en un plan de 30 días? Se conserva el tiempo restante y el mismo código.':'¿Sumar 30 días?'),'primary'))
-  if(r.state==='Vencido'||r.paused)actions.append(btn(isSeller?'Nuevo código · 1 crédito':'Nuevo código · 30 días',()=>change('reissue','¿Invalidar el código anterior y comenzar 30 días al activar el nuevo? Se quita la suspensión y se reemplaza el plazo anterior.'),'primary'))
+  if(r.state==='Vencido'||(r.paused&&(!r.devices||r.demo||r.expires<=now)))actions.append(btn(isSeller?'Nuevo código · 1 crédito':'Nuevo código · 30 días',()=>change('reissue','¿Invalidar el código anterior y comenzar 30 días al activar el nuevo? Se quita la suspensión y se reemplaza el plazo anterior.'),'primary'))
   actions.append(btn(r.paused?'Reactivar':'Suspender',()=>change(r.paused?'resume':'pause')))
-  if(r.bound&&(!r.demo||g===3||r.paused))actions.append(btn('Eliminar dispositivo',()=>change('unlink','¿Desvincular este dispositivo? Se conservan el cliente, el código y el vencimiento. Si el código está activo, podrá usarse de nuevo.'),'unlink'))
-  if(!r.demo&&r.bound&&r.state==='Activo')actions.append(btn('Cambiar equipo',()=>change('reset','¿Desvincular el equipo e invalidar el código anterior? Se conserva el vencimiento.')))
+  if(!r.devices&&r.bound&&(!r.demo||g===3||r.paused))actions.append(btn('Eliminar dispositivo',()=>change('unlink','¿Desvincular este dispositivo? Se conservan el cliente, el código y el vencimiento. Si el código está activo, podrá usarse de nuevo.'),'unlink'))
+  if(!r.devices&&!r.demo&&r.bound&&r.state==='Activo')actions.append(btn('Cambiar equipo',()=>change('reset','¿Desvincular el equipo e invalidar el código anterior? Se conserva el vencimiento.')))
   if(r.canDelete)actions.append(btn('Eliminar cliente',()=>{
    if(confirm((isSeller?'No se reintegran créditos. ':'')+'¿Eliminar definitivamente a '+r.name+' (código '+r.code+')? Se borrará su ficha y perderá el acceso en la próxima validación. Esta acción no se puede deshacer.'))
     admin({op:'delete',id:r.id,name:r.name,code:r.code,link:r.link})
   },'unlink'))
   card.append(actions)
-  if(r.bound&&r.paused)card.append(make('p','Para usar el código de otro cliente en este equipo, elegí Eliminar dispositivo. Para el mismo cliente, usá Nuevo código.'))
+  if(r.bound&&r.paused)card.append(make('p','Para usar el código de otro cliente en este equipo, desvinculá ese equipo. Para retomar el acceso, elegí Reactivar.'))
   box.append(card)
  }
  if(!box.children.length)box.append(make('section',data.length?'Sin coincidencias.':'Todavía no hay clientes. Generá tu primer código arriba.'))
