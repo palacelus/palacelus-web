@@ -8,6 +8,7 @@
 .extend{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.extend select,#term{width:auto;max-width:100%;padding:10px}#termBox{font-weight:600}
 #business{margin-bottom:20px}#business summary{font-weight:700;cursor:pointer;padding:12px 0;color:#164878}#wallet{background:#0a3a57;color:white;border-radius:12px;padding:18px;font-weight:700}#ledger{max-height:320px;overflow:auto;font-variant-numeric:tabular-nums}#ledger p{padding:10px 0;border-bottom:1px solid #e5ebef;margin:0}#accessBox{color:#14223b;border:0;border-radius:16px;padding:24px;max-width:min(92vw,470px)}#accessBox::backdrop{background:#10203899}#credentials{width:100%;padding:10px;font-size:15px;margin-bottom:14px}#vendors article{overflow-wrap:anywhere}
 #pwLabel,#resetForm label{display:grid;gap:6px;font-weight:600}#resetKey{max-width:min(92vw,430px);border:0;border-radius:18px;color:#14223b}#resetKey::backdrop{background:#10203899}#resetForm{display:grid;gap:12px}#pwNotice{color:#834200}
+#downloadBox{margin:16px 0;border:1px solid #bfdbdf;border-radius:14px;padding:16px;background:#f2fbfa}#downloadBox h2{margin:0;font-size:19px}#downloadBox .dlrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #d3e6e8;padding:12px 0}#downloadBox .dlrow div{min-width:0}#downloadBox small{display:block;font-weight:600;color:#38576a;margin-bottom:4px}#downloadBox a{color:#07588c;overflow-wrap:anywhere}#downloadBox button{flex:none;padding:10px 12px}#dlNumber{font-size:26px;letter-spacing:2px;color:#06584e}#dlStatus{color:#07594f}#downloadBox .actions{margin-top:12px;align-items:center}@media(max-width:520px){#downloadBox .dlrow{align-items:flex-start;flex-wrap:wrap}#downloadBox .dlrow div{max-width:100%}}
 </style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <header><nav><strong id="brand">PalaCelus · Clientes</strong><button id="logout" hidden>Cerrar sesión</button></nav></header>
 <div id="notice" role="alert"></div>
@@ -16,6 +17,14 @@
 <label for="pass">Contraseña</label><input type="password" id="pass" autocomplete="current-password" required><button class="primary">Ingresar</button></form></section>
 <main hidden id="dashboard"><section id="business" hidden>
 <div id="wallet" hidden></div>
+<div id="downloadBox" hidden>
+<h2>Descargar TV Digital · Versión 1.2</h2>
+<div class="dlrow"><div><small>Código para Downloader</small><strong id="dlNumber">8086184</strong></div><button id="dlCodeCopy" type="button">Copiar código</button></div>
+<div class="dlrow"><div><small>Enlace corto</small><a id="dlShort" target="_blank" rel="noopener noreferrer" href="https://aftv.news/8086184">aftv.news/8086184</a></div><button id="dlShortCopy" type="button">Copiar enlace corto</button></div>
+<div class="dlrow"><div><small>APK en MediaFire</small><a id="dlFile" target="_blank" rel="noopener noreferrer" href="https://www.mediafire.com/file/tgooqsqa2jcuj80/TV-Digital-1.2.apk/file">TV-Digital-1.2.apk ↗</a></div><button id="dlFileCopy" type="button">Copiar enlace de MediaFire</button></div>
+<p>Usá el código de Downloader para descargar la app. La activación requiere el código personal del cliente.</p>
+<div class="actions"><button type="button" class="primary" id="dlShare">Copiar instrucciones para el cliente</button><span role="status" id="dlStatus"></span></div>
+</div>
 <div id="setupNotice" hidden><h2>Mis revendedores</h2><p>El servidor todavía no habilitó el registro. Ejecutá Activar clientes.cmd en la carpeta PalaCelus TV 1.0, pegá la actualización en Supabase y presioná Run. Después recargá esta página.</p></div>
 <details id="partners" open><summary>Mis revendedores</summary>
 <h2>Registrar revendedor</h2><p>Elegí el usuario y la clave. Si dejás la clave vacía se genera una automática.</p>
@@ -56,6 +65,14 @@ if(isSeller){
  el('email').type='text'
  el('releases').hidden=true
 }
+async function copyDownload(value,label){
+ try{await navigator.clipboard.writeText(value);el('dlStatus').textContent=label}
+ catch{el('dlStatus').textContent='';prompt('Copiá el texto',value)}
+}
+el('dlCodeCopy').onclick=()=>copyDownload(el('dlNumber').textContent,'Código copiado')
+el('dlShortCopy').onclick=()=>copyDownload(el('dlShort').href,'Enlace corto copiado')
+el('dlFileCopy').onclick=()=>copyDownload(el('dlFile').href,'Enlace de MediaFire copiado')
+el('dlShare').onclick=()=>copyDownload(['TV Digital 1.2','Abrí Downloader en tu TV e ingresá '+el('dlNumber').textContent+'. También podés abrir '+el('dlShort').href,'En MediaFire, descargá TV-Digital-1.2.apk y confirmá la instalación.','Enlace de MediaFire: '+el('dlFile').href,'Para activar el servicio, pedime tu código personal.'].join('\n\n'),'Instrucciones copiadas')
 function showPartners(j){
  const owner=Array.isArray(j.resellers)
  el('business').hidden=isSeller&&!j.account
@@ -63,6 +80,7 @@ function showPartners(j){
  el('partners').hidden=!owner
  el('pwNotice').hidden=!owner||!!j.customKey
  el('sellerPassword').disabled=!j.customKey
+ el('downloadBox').hidden=!isSeller||!j.account
  el('wallet').hidden=!j.account
  if(j.account){
   balance=j.account.balance
