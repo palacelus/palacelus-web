@@ -9,6 +9,7 @@
 #business{margin-bottom:20px}#business summary{font-weight:700;cursor:pointer;padding:12px 0;color:#164878}#wallet{background:#0a3a57;color:white;border-radius:12px;padding:18px;font-weight:700}#ledger{max-height:320px;overflow:auto;font-variant-numeric:tabular-nums}#ledger p{padding:10px 0;border-bottom:1px solid #e5ebef;margin:0}#accessBox{color:#14223b;border:0;border-radius:16px;padding:24px;max-width:min(92vw,470px)}#accessBox::backdrop{background:#10203899}#credentials{width:100%;padding:10px;font-size:15px;margin-bottom:14px}#vendors article{overflow-wrap:anywhere}
 #pwLabel,#resetForm label{display:grid;gap:6px;font-weight:600}#resetKey{max-width:min(92vw,430px);border:0;border-radius:18px;color:#14223b}#resetKey::backdrop{background:#10203899}#resetForm{display:grid;gap:12px}#pwNotice{color:#834200}
 #downloadBox{margin:16px 0;border:1px solid #bfdbdf;border-radius:14px;padding:16px;background:#f2fbfa}#downloadBox h2{margin:0;font-size:19px}#downloadBox .dlrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #d3e6e8;padding:12px 0}#downloadBox .dlrow div{min-width:0}#downloadBox small{display:block;font-weight:600;color:#38576a;margin-bottom:4px}#downloadBox a{color:#07588c;overflow-wrap:anywhere}#downloadBox button{flex:none;padding:10px 12px}#dlNumber{font-size:26px;letter-spacing:2px;color:#06584e}#dlStatus{color:#07594f}#downloadBox .actions{margin-top:12px;align-items:center}@media(max-width:520px){#downloadBox .dlrow{align-items:flex-start;flex-wrap:wrap}#downloadBox .dlrow div{max-width:100%}}
+#dashboard .lookup{display:grid;gap:6px;flex:1 1 270px;font-weight:600;min-width:0}#dashboard .lookup input{width:100%;max-width:none;flex:auto;min-width:0;box-sizing:border-box}#dashboard .lookup input:focus{outline:2px solid #1678cf;outline-offset:2px}#vendors article[hidden]{display:none}.vendorTools{margin:22px 0 10px;align-items:center}.vendorTools b{color:#164878;font-size:14px}@media(max-width:560px){#dashboard .lookup{flex-basis:100%;order:-1}}
 </style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <header><nav><strong id="brand">PalaCelus · Clientes</strong><button id="logout" hidden>Cerrar sesión</button></nav></header>
 <div id="notice" role="alert"></div>
@@ -30,7 +31,7 @@
 <h2>Registrar revendedor</h2><p>Usá de 6 a 10 caracteres, solo números o letras y números. Si dejás la clave vacía se genera una de 10 caracteres.</p>
 <p>1 crédito equivale a 30 días. Cargá el saldo después de cobrar. Las pruebas no consumen créditos.</p><p><a href="?revendedor" target="_blank" rel="noopener">Abrir panel de revendedores</a></p>
 <form id="enroll"><input id="alias" autocomplete="off" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" autocomplete="off" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><label id="pwLabel">Clave personalizada (opcional)<input id="sellerPassword" type="password" minlength="6" maxlength="10" autocomplete="new-password" placeholder="6 a 10 caracteres"></label><button class="primary">Crear cuenta</button></form>
-<p id="pwNotice" hidden>Para habilitar las claves de 6 a 10 caracteres, ejecutá Activar clientes.cmd y aplicá la actualización en Supabase. Hasta entonces se mantiene el sistema anterior.</p><div id="vendors"></div></details>
+<p id="pwNotice" hidden>Para habilitar las claves de 6 a 10 caracteres, ejecutá Activar clientes.cmd y aplicá la actualización en Supabase. Hasta entonces se mantiene el sistema anterior.</p><div class="line vendorTools"><label class="lookup">Buscar revendedores<input id="vendorFilter" type="search" autocomplete="off" placeholder="Nombre o usuario"></label><b id="vendorTotal" role="status"></b></div><div id="vendors"></div></details>
 <details><summary>Movimientos de créditos</summary><p>Últimos 100 movimientos · Hora argentina</p><div id="ledger"></div></details>
 </section>
 <dialog id="resetKey"><form id="resetForm"><h2 id="resetTitle">Nueva clave</h2><p>Al guardar se cerrarán las sesiones del revendedor. Dejá el campo vacío para generar una clave automática.</p><label>Clave personalizada<input id="nextPassword" type="password" minlength="6" maxlength="10" autocomplete="new-password" placeholder="6 a 10 caracteres"></label><button class="primary">Guardar clave</button><button id="cancelKey" type="button">Cancelar</button></form></dialog><dialog id="accessBox"><h2>Acceso del revendedor</h2><p>La clave se muestra una sola vez. Compartila en privado.</p><textarea readonly id="credentials" rows="5" aria-label="Datos de acceso"></textarea><div class="actions"><button type="button" class="primary" id="copyLogin">Copiar acceso</button><button type="button" id="closeLogin">Cerrar</button></div></dialog><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
@@ -48,7 +49,7 @@
 <label id="termBox" hidden>Duración del plan pago <select id="term"><option value="1">1 mes · 30 días</option><option value="2">2 meses · 60 días</option><option value="3">3 meses · 90 días</option><option value="4">4 meses · 120 días</option><option value="5">5 meses · 150 días</option><option value="6">6 meses · 180 días</option><option value="7">7 meses · 210 días</option><option value="8">8 meses · 240 días</option><option value="9">9 meses · 270 días</option><option value="10">10 meses · 300 días</option><option value="11">11 meses · 330 días</option><option value="12">12 meses · 360 días</option></select></label>
 <button class="primary" id="paidCode" type="submit">Generar código · 30 días</button>
 <small id="demoHint" hidden>Una prueba por instalación. Las 2 horas empiezan al activar el código. Al vencer se bloquean nuevos ingresos. Una reproducción abierta puede continuar.</small></form></section>
-<div class="line toolbar"><b id="total" aria-live="polite">Clientes</b><select id="sort" aria-label="Ordenar clientes"><option value="new">Más recientes</option><option value="date">Por vencimiento</option><option value="name">Por nombre</option></select><input id="filter" type="search" placeholder="Nombre, teléfono o código" aria-label="Buscar"></div><div id="rows"></div></div>
+<div class="line toolbar"><b id="total" aria-live="polite">Clientes</b><select id="sort" aria-label="Ordenar clientes"><option value="new">Más recientes</option><option value="date">Por vencimiento</option><option value="name">Por nombre</option></select><label class="lookup">Buscar clientes<input id="filter" type="search" autocomplete="off" placeholder="Nombre, teléfono o código"></label></div><div id="rows"></div></div>
 </div></main>
 <script>
 const el=id=>document.getElementById(id)
@@ -73,6 +74,20 @@ el('dlCodeCopy').onclick=()=>copyDownload(el('dlNumber').textContent,'Código co
 el('dlShortCopy').onclick=()=>copyDownload(el('dlShort').href,'Enlace corto copiado')
 el('dlFileCopy').onclick=()=>copyDownload(el('dlFile').href,'Enlace de MediaFire copiado')
 el('dlShare').onclick=()=>copyDownload(['TV Digital 1.2','Abrí Downloader en tu TV e ingresá '+el('dlNumber').textContent+'. También podés abrir '+el('dlShort').href,'En MediaFire, descargá TV-Digital-1.2.apk y confirmá la instalación.','Enlace de MediaFire: '+el('dlFile').href,'Para activar el servicio, pedime tu código personal.'].join('\n\n'),'Instrucciones copiadas')
+let vendorCards=[]
+function vendorText(value){
+ return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/^@/,'')
+}
+function filterVendors(){
+ const query=vendorText(el('vendorFilter').value)
+ let shown=0
+ for(const item of vendorCards){
+  item.card.hidden=!item.name.includes(query)&&!item.user.includes(query)
+  if(!item.card.hidden)shown++
+ }
+ el('vendorTotal').textContent=!vendorCards.length?'Sin revendedores':!shown?'Sin coincidencias':shown+' de '+vendorCards.length
+}
+el('vendorFilter').oninput=filterVendors
 function showPartners(j){
  const owner=Array.isArray(j.resellers)
  el('business').hidden=isSeller&&!j.account
@@ -94,6 +109,7 @@ function showPartners(j){
  const fingerprint=JSON.stringify([j.shortKey,j.resellers,j.ledger])
  if(partnerCache===fingerprint)return
  partnerCache=fingerprint
+ vendorCards=[]
  el('vendors').replaceChildren()
  for(const v of j.resellers||[]){
   const card=make('article',''),actions=make('div','','actions')
@@ -119,8 +135,10 @@ function showPartners(j){
    }
    alert('Aplicá la actualización de Activar clientes.cmd en Supabase para cambiar la clave.')
   }))
+  vendorCards.push({card,name:vendorText(v.name),user:vendorText(v.user)})
   card.append(actions);el('vendors').append(card)
  }
+ filterVendors()
  el('ledger').replaceChildren()
  for(const m of j.ledger||[]){
   const when=new Date(m.fecha).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'})
@@ -176,6 +194,7 @@ function remember(j){
 }
 function logout(){
  el('sellerPassword').value='';if(el('resetKey').open)el('resetKey').close()
+ vendorCards=[];el('vendorFilter').value='';el('vendorTotal').textContent=''
  partnerCache='';balance=0;el('vendors').replaceChildren();el('ledger').replaceChildren();el('wallet').textContent='';el('credentials').value='';if(el('accessBox').open)el('accessBox').close()
  refresh='';expires=0;renewing=null
  try{sessionStorage.removeItem(storageKey)}catch{}
