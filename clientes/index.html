@@ -6,13 +6,22 @@
 #dashboard{max-width:1080px}.grid{max-width:none}#summary{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:20px 0}.metric{background:white;text-align:left;font-size:13px;padding:13px 10px;border-radius:13px;border-top:4px solid var(--tone);display:flex;flex-direction:column;gap:5px}.metric strong{font-size:26px;color:var(--tone)}.metric[aria-pressed=true]{outline:2px solid var(--tone);outline-offset:1px;background:#fafdff}.soon{color:#824900;background:#fff0bb}.Vencido{color:#a42038;background:#ffe3e7}.Suspendido{color:#663992;background:#f1e6ff}.wa{padding:11px 14px}.toolbar{margin:18px 0 12px}.toolbar input{flex:1;max-width:320px}.toolbar select{max-width:100%}article p{margin-bottom:9px}article{box-shadow:0 3px 10px #18315008}article .actions{border-top:1px solid #e4ecf5;padding-top:13px}#filter{width:100%}.contact{overflow-wrap:anywhere}.metric:focus-visible,button:focus-visible{outline:3px solid #0078cf;outline-offset:2px}@media(max-width:850px){#summary{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){#summary{grid-template-columns:repeat(2,1fr)}.metric{flex-direction:row;justify-content:space-between;align-items:center}.metric strong{font-size:21px}.toolbar input{flex-basis:100%;max-width:none;order:-1}.wa{width:100%;order:3}#create>*{width:100%;flex-basis:100%}article,section{padding:15px}nav strong{font-size:19px}}
 #releases{background:white;border:1px solid #dce5ef;border-radius:14px;padding:16px;margin-bottom:16px;color:#183150}#releases summary{cursor:pointer;font-weight:650}#releaseForm label{display:grid;gap:6px;flex:1;min-width:150px}#releaseForm .wide{flex-basis:100%}#releaseForm textarea{font:inherit;border:1px solid #cbd6e4;border-radius:9px;padding:12px;min-height:72px}#currentRelease{overflow-wrap:anywhere;margin:12px 0}#releaseForm input{min-width:0;width:100%}#releaseForm .mandatory{display:flex;align-items:center;flex-basis:100%}#releaseForm input[type=checkbox]{flex:none;width:20px;height:20px}#trialCode{background:#e1f6ef;color:#06583e;border-color:#79cbb3}#trialCode:hover{background:#c7efdf}#demoHint{color:#455a70;line-height:1.45;flex-basis:100%}
 .extend{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.extend select,#term{width:auto;max-width:100%;padding:10px}#termBox{font-weight:600}
+#business{margin-bottom:20px}#business summary{font-weight:700;cursor:pointer;padding:12px 0;color:#164878}#wallet{background:#0a3a57;color:white;border-radius:12px;padding:18px;font-weight:700}#ledger{max-height:320px;overflow:auto;font-variant-numeric:tabular-nums}#ledger p{padding:10px 0;border-bottom:1px solid #e5ebef;margin:0}#accessBox{color:#14223b;border:0;border-radius:16px;padding:24px;max-width:min(92vw,470px)}#accessBox::backdrop{background:#10203899}#credentials{width:100%;padding:10px;font-size:15px;margin-bottom:14px}#vendors article{overflow-wrap:anywhere}
 </style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<header><nav><strong>PalaCelus · Clientes</strong><button id="logout" hidden>Cerrar sesión</button></nav></header>
+<header><nav><strong id="brand">PalaCelus · Clientes</strong><button id="logout" hidden>Cerrar sesión</button></nav></header>
 <div id="notice" role="alert"></div>
-<section id="login"><h1>Acceso privado</h1><p>Administración de PalaXuper</p>
-<form id="signin"><label for="email">Correo electrónico</label><input type="email" id="email" autocomplete="username" required>
+<section id="login"><h1>Acceso privado</h1><p id="subtitle">Administración de PalaXuper</p>
+<form id="signin"><label id="userLabel" for="email">Correo electrónico</label><input type="email" id="email" autocomplete="username" required>
 <label for="pass">Contraseña</label><input type="password" id="pass" autocomplete="current-password" required><button class="primary">Ingresar</button></form></section>
-<main hidden id="dashboard"><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
+<main hidden id="dashboard"><section id="business" hidden>
+<div id="wallet" hidden></div>
+<details id="partners"><summary>Mis revendedores</summary>
+<p>1 crédito equivale a 30 días. Cargá el saldo después de cobrar. Las pruebas no consumen créditos.</p><p><a href="?revendedor" target="_blank" rel="noopener">Abrir panel de revendedores</a></p>
+<form id="enroll"><input id="alias" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><button class="primary">Añadir revendedor</button></form>
+<div id="vendors"></div></details>
+<details><summary>Movimientos de créditos</summary><p>Últimos 100 movimientos · Hora argentina</p><div id="ledger"></div></details>
+</section>
+<dialog id="accessBox"><h2>Acceso del revendedor</h2><p>La clave se muestra una sola vez. Compartila en privado.</p><textarea readonly id="credentials" rows="5" aria-label="Datos de acceso"></textarea><div class="actions"><button type="button" class="primary" id="copyLogin">Copiar acceso</button><button type="button" id="closeLogin">Cerrar</button></div></dialog><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
 <details id="releases"><summary>Actualizaciones de PalaCelus TV</summary>
 <p id="currentRelease" role="status">Consultando…</p>
 <p>Primero subí el APK firmado a GitHub Releases de palacelus-web o a /actualizaciones/ en tu dominio. Pegá el enlace directo al archivo. El aviso se muestra al abrir el menú desde la versión 1.0.</p>
@@ -33,7 +42,83 @@
 const el=id=>document.getElementById(id)
 const base='https://pgbhltosxeywlrcqozzu.supabase.co',key='sb_publishable_aQq-Nh0sAhiuIs92yrabBA_6tf-spnl'
 let data=[],last='',token='',session=0
-const storageKey='pala.admin.session'
+const isSeller=typeof location!=='undefined'&&new URLSearchParams(location.search).has('revendedor')
+const sellerUrl='https://www.palacelus.com.ar/clientes/?revendedor'
+let partnerCache='',balance=0
+if(isSeller){
+ document.title='TV Digital · Revendedores'
+ el('brand').textContent='TV Digital · Revendedores'
+ el('subtitle').textContent='Panel del revendedor'
+ el('userLabel').textContent='Usuario'
+ el('email').type='text'
+ el('releases').hidden=true
+}
+function showPartners(j){
+ const owner=Array.isArray(j.resellers)
+ el('business').hidden=!owner&&!j.account
+ el('partners').hidden=!owner
+ el('wallet').hidden=!j.account
+ if(j.account){
+  balance=j.account.balance
+  el('wallet').textContent=j.account.name+' · '+balance+' créditos disponibles · 1 crédito = 30 días'
+ }
+ if(j.credential){
+  el('credentials').value=sellerUrl+'\nUsuario: '+j.credential.user+'\nClave: '+j.credential.key
+  el('copyLogin').textContent='Copiar acceso'
+  el('accessBox').showModal()
+ }
+ const fingerprint=JSON.stringify([j.resellers,j.ledger])
+ if(partnerCache===fingerprint)return
+ partnerCache=fingerprint
+ el('vendors').replaceChildren()
+ for(const v of j.resellers||[]){
+  const card=make('article',''),actions=make('div','','actions')
+  card.append(make('b',v.name+' · @'+v.user),make('p',v.balance+' créditos · '+v.count+' clientes · '+(v.enabled?'Activo':'Suspendido')))
+  actions.append(btn('Cargar créditos',async e=>{
+   const value=prompt('Créditos para @'+v.user+' · Saldo actual '+v.balance)
+   if(value===null)return
+   if(!/^[1-9][0-9]{0,7}$/.test(value.trim()))return alert('Ingresá una cantidad entera positiva.')
+   const amount=Number(value)
+   if(!confirm('¿Cargar '+amount+' créditos a @'+v.user+'? Saldo final '+(v.balance+amount)+'.'))return
+   e.currentTarget.disabled=true
+   try{await admin({op:'cargar',seller:v.id,amount,expected:v.balance})}finally{actions.firstChild.disabled=false}
+  },'primary'))
+  actions.append(btn(v.enabled?'Suspender cuenta':'Habilitar cuenta',()=>{
+   if(confirm((v.enabled?'¿Cerrar las sesiones de @':'¿Habilitar a @')+v.user+'? Sus clientes conservan el servicio.'))admin({op:'estado',seller:v.id,enabled:!v.enabled})
+  }),btn('Nueva clave',()=>{
+   if(confirm('¿Invalidar la clave y cerrar las sesiones de @'+v.user+'?'))admin({op:'clave',seller:v.id})
+  }))
+  card.append(actions);el('vendors').append(card)
+ }
+ el('ledger').replaceChildren()
+ for(const m of j.ledger||[]){
+  const when=new Date(m.fecha).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'})
+  el('ledger').append(make('p',when+' · @'+m.usuario+' · '+m.motivo+(m.cliente?' #'+m.cliente:'')+' · '+(m.cantidad>0?'+':'')+m.cantidad+' · Saldo '+m.saldo))
+ }
+ if(!j.ledger?.length)el('ledger').textContent='Todavía no hay movimientos.'
+}
+el('enroll').onsubmit=async e=>{
+ e.preventDefault()
+ const b=e.target.querySelector('button');b.disabled=true
+ try{if(await admin({op:'alta',name:el('alias').value,user:el('handle').value}))el('enroll').reset()}finally{b.disabled=false}
+}
+el('copyLogin').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('credentials').value);el('copyLogin').textContent='Copiado'}catch{el('credentials').select()}
+}
+el('closeLogin').onclick=()=>el('accessBox').close()
+el('accessBox').onclose=()=>{el('credentials').value=''}
+async function sellerPost(op,params){
+ const id=session
+ const r=await fetch(base+'/rest/v1/rpc/pala_revendedor',{method:'POST',cache:'no-store',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({req:{...params,op,session:token}})})
+ const j=await r.json()
+ if(id!==session)throw Error('Sesión cerrada.')
+ if(!r.ok){
+  if([401,403].includes(r.status)&&op!=='login')logout()
+  throw Error(j.code==='P0001'?j.message:op==='login'?'Revisá tu usuario y clave o consultá al administrador.':'Acceso no disponible. Volvé a ingresar.')
+ }
+ return j
+}
+const storageKey=isSeller?'tv.seller.session':'pala.admin.session'
 let refresh='',expires=0,renewing=null
 function remember(j){
  token=j.access_token
@@ -42,6 +127,7 @@ function remember(j){
  try{sessionStorage.setItem(storageKey,JSON.stringify({token,refresh,expires}))}catch{}
 }
 function logout(){
+ partnerCache='';balance=0;el('vendors').replaceChildren();el('ledger').replaceChildren();el('wallet').textContent='';el('credentials').value='';if(el('accessBox').open)el('accessBox').close()
  refresh='';expires=0;renewing=null
  try{sessionStorage.removeItem(storageKey)}catch{}
  versions={};el('releaseForm').reset();el('currentRelease').textContent='';el('withdraw').hidden=true;selected=0;el('summary').replaceChildren();session++;token='';data=[];last='';el('rows').replaceChildren();el('create').reset();el('filter').value='';el('total').textContent='Clientes'
@@ -63,6 +149,7 @@ async function renew(){
 }
 async function post(path,body,retry=true){
  if(!base||!key)throw Error('Configuración de acceso pendiente.')
+ if(isSeller)return path==='login'?sellerPost('login',{user:body.email,key:body.password.trim()}):sellerPost(body.op,body)
  const id=session,auth=path==='login'
  if(!auth&&refresh&&expires<Date.now()+60000)await renew()
  if(id!==session)throw Error('Sesión cerrada.')
@@ -82,6 +169,7 @@ async function post(path,body,retry=true){
  return j
 }
 el('logout').onclick=()=>{
+ if(isSeller){sellerPost('logout',{}).catch(()=>{});logout();return}
  const access=token
  logout()
  if(access)fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+access}}).catch(()=>{})
@@ -121,10 +209,10 @@ function whatsapp(r){
   const message=g===5?'Tu código de prueba es '+r.code+'. Tenés 2 horas desde que lo activás.':g===4?'Tu prueba está suspendida. Consultanos para revisar el acceso.':'Tu prueba de 2 horas '+(g===3?'venció':'vence')+' el '+dateAR(r,true)+' (hora argentina). ¿Querés pasar al plan de 30 días?'
   return 'https://wa.me/'+r.phone.slice(1)+'?text='+encodeURIComponent('¡Hola, '+r.name+'! '+message)
  }
- const intro='¡Hola, '+r.name+'! 👋 Somos de PalaCelus.\n\n'
+ const intro=isSeller?'¡Hola, '+r.name+'!\n\n':'¡Hola, '+r.name+'! 👋 Somos de PalaCelus.\n\n'
  const body=g===3?'Tu suscripción a PalaXuper venció el '+dateAR(r)+'. ¿Querés que la renovemos por 30 días para que puedas volver a disfrutarla?':g===1||g===2?'Tu suscripción a PalaXuper vence el '+dateAR(r)+'. ¿Querés renovarla por 30 días más para seguir disfrutándola sin interrupciones?':g===4?'Tu acceso a PalaXuper está suspendido. ¿Querés que revisemos juntos cómo reactivarlo?':'¿Pudiste activar PalaXuper? Si necesitás ayuda con el primer ingreso, estamos para darte una mano.'
  const end=g<=3?'Si te interesa, respondé “Sí” y te pasamos los detalles. ¡Gracias por elegirnos! 😊':'¡Gracias por elegirnos! 😊'
- return 'https://wa.me/'+r.phone.slice(1)+'?text='+encodeURIComponent(intro+body+'\n\n'+end)
+ return 'https://wa.me/'+r.phone.slice(1)+'?text='+encodeURIComponent(intro+(isSeller?body.replaceAll('PalaXuper','TV Digital'):body)+'\n\n'+end)
 }
 function render(){
  const box=el('rows');box.replaceChildren()
@@ -183,12 +271,12 @@ function render(){
    },'primary')
    row.append(term,add);actions.append(row)
   }else if(r.expires)actions.append(btn(r.demo?'Pasar a 30 días':'Renovar 30 días',()=>change('renew',r.demo?'¿Convertir la demo en un plan de 30 días? Se conserva el tiempo restante y el mismo código.':'¿Sumar 30 días?'),'primary'))
-  if(r.state==='Vencido'||r.paused)actions.append(btn('Nuevo código · 30 días',()=>change('reissue','¿Invalidar el código anterior y comenzar 30 días al activar el nuevo? Se quita la suspensión y se reemplaza el plazo anterior.'),'primary'))
+  if(r.state==='Vencido'||r.paused)actions.append(btn(isSeller?'Nuevo código · 1 crédito':'Nuevo código · 30 días',()=>change('reissue','¿Invalidar el código anterior y comenzar 30 días al activar el nuevo? Se quita la suspensión y se reemplaza el plazo anterior.'),'primary'))
   actions.append(btn(r.paused?'Reactivar':'Suspender',()=>change(r.paused?'resume':'pause')))
   if(r.bound&&(!r.demo||g===3||r.paused))actions.append(btn('Eliminar dispositivo',()=>change('unlink','¿Desvincular este dispositivo? Se conservan el cliente, el código y el vencimiento. Si el código está activo, podrá usarse de nuevo.'),'unlink'))
   if(!r.demo&&r.bound&&r.state==='Activo')actions.append(btn('Cambiar equipo',()=>change('reset','¿Desvincular el equipo e invalidar el código anterior? Se conserva el vencimiento.')))
   if(r.canDelete)actions.append(btn('Eliminar cliente',()=>{
-   if(confirm('¿Eliminar definitivamente a '+r.name+' (código '+r.code+')? Se borrará su ficha y perderá el acceso en la próxima validación. Esta acción no se puede deshacer.'))
+   if(confirm((isSeller?'No se reintegran créditos. ':'')+'¿Eliminar definitivamente a '+r.name+' (código '+r.code+')? Se borrará su ficha y perderá el acceso en la próxima validación. Esta acción no se puede deshacer.'))
     admin({op:'delete',id:r.id,name:r.name,code:r.code,link:r.link})
   },'unlink'))
   card.append(actions)
@@ -216,9 +304,16 @@ el('releaseForm').onsubmit=async e=>{
 }
 el('withdraw').onclick=()=>{if(confirm('¿Retirar el aviso y quitar la obligación de actualizar?'))releases({op:'withdraw'})}
 async function admin(body={op:'list'}){
- try{const j=await post('admin',body);el('notice').textContent='';el('trialCode').hidden=el('demoHint').hidden=!j.uniqueTrial;el('termBox').hidden=!j.multiMonth;const raw=JSON.stringify(j.rows)
+ try{
+ if(isSeller&&['create','renew','reissue'].includes(body.op)){
+  const cost=body.months||1
+  if(balance<cost)throw Error('Saldo insuficiente. Pedí una carga de créditos.')
+  if(!confirm('Costo de la operación: '+cost+' crédito(s). Saldo restante '+(balance-cost)+'. ¿Continuar?'))return false
+ }
+ if(body.op==='cargar'||(isSeller&&['create','renew','reissue'].includes(body.op)))body.ticket=crypto.randomUUID()
+ const j=await post('admin',body);showPartners(j);el('notice').textContent='';el('trialCode').hidden=el('demoHint').hidden=!j.uniqueTrial;el('termBox').hidden=!j.multiMonth;const raw=JSON.stringify(j.rows)
  if(last!==raw||Math.floor(Date.now()/60000)!==render.minute){data=j.rows;last=raw;render.minute=Math.floor(Date.now()/60000);render()}
- releases();return true
+ if(!isSeller)releases();return true
  }catch(e){error(e)}
 }
 el('term').onchange=()=>{el('paidCode').textContent='Generar código · '+(30*Number(el('term').value))+' días'}
@@ -240,7 +335,7 @@ function syncPanel(){
 }
 try{
  const saved=JSON.parse(sessionStorage.getItem(storageKey))
- if(saved?.token&&saved.refresh){
+ if(saved?.token&&(isSeller||saved.refresh)){
   token=saved.token;refresh=saved.refresh;expires=Number(saved.expires)||0
   openPanel()
  }
