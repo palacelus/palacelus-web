@@ -27,13 +27,13 @@
 </div>
 <div id="setupNotice" hidden><h2>Mis revendedores</h2><p>El servidor todavía no habilitó el registro. Ejecutá Activar clientes.cmd en la carpeta PalaCelus TV 1.0, pegá la actualización en Supabase y presioná Run. Después recargá esta página.</p></div>
 <details id="partners" open><summary>Mis revendedores</summary>
-<h2>Registrar revendedor</h2><p>Elegí el usuario y la clave. Si dejás la clave vacía se genera una automática.</p>
+<h2>Registrar revendedor</h2><p>Usá de 6 a 10 caracteres, solo números o letras y números. Si dejás la clave vacía se genera una de 10 caracteres.</p>
 <p>1 crédito equivale a 30 días. Cargá el saldo después de cobrar. Las pruebas no consumen créditos.</p><p><a href="?revendedor" target="_blank" rel="noopener">Abrir panel de revendedores</a></p>
-<form id="enroll"><input id="alias" autocomplete="off" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" autocomplete="off" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><label id="pwLabel">Clave personalizada (opcional)<input id="sellerPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></label><button class="primary">Crear cuenta</button></form>
-<p id="pwNotice" hidden>Para elegir una clave, ejecutá Activar clientes.cmd y aplicá la actualización en Supabase. Hasta entonces solo se generan claves automáticas.</p><div id="vendors"></div></details>
+<form id="enroll"><input id="alias" autocomplete="off" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" autocomplete="off" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><label id="pwLabel">Clave personalizada (opcional)<input id="sellerPassword" type="password" minlength="6" maxlength="10" autocomplete="new-password" placeholder="6 a 10 caracteres"></label><button class="primary">Crear cuenta</button></form>
+<p id="pwNotice" hidden>Para habilitar las claves de 6 a 10 caracteres, ejecutá Activar clientes.cmd y aplicá la actualización en Supabase. Hasta entonces se mantiene el sistema anterior.</p><div id="vendors"></div></details>
 <details><summary>Movimientos de créditos</summary><p>Últimos 100 movimientos · Hora argentina</p><div id="ledger"></div></details>
 </section>
-<dialog id="resetKey"><form id="resetForm"><h2 id="resetTitle">Nueva clave</h2><p>Al guardar se cerrarán las sesiones del revendedor. Dejá el campo vacío para generar una clave automática.</p><label>Clave personalizada<input id="nextPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></label><button class="primary">Guardar clave</button><button id="cancelKey" type="button">Cancelar</button></form></dialog><dialog id="accessBox"><h2>Acceso del revendedor</h2><p>La clave se muestra una sola vez. Compartila en privado.</p><textarea readonly id="credentials" rows="5" aria-label="Datos de acceso"></textarea><div class="actions"><button type="button" class="primary" id="copyLogin">Copiar acceso</button><button type="button" id="closeLogin">Cerrar</button></div></dialog><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
+<dialog id="resetKey"><form id="resetForm"><h2 id="resetTitle">Nueva clave</h2><p>Al guardar se cerrarán las sesiones del revendedor. Dejá el campo vacío para generar una clave automática.</p><label>Clave personalizada<input id="nextPassword" type="password" minlength="6" maxlength="10" autocomplete="new-password" placeholder="6 a 10 caracteres"></label><button class="primary">Guardar clave</button><button id="cancelKey" type="button">Cancelar</button></form></dialog><dialog id="accessBox"><h2>Acceso del revendedor</h2><p>La clave se muestra una sola vez. Compartila en privado.</p><textarea readonly id="credentials" rows="5" aria-label="Datos de acceso"></textarea><div class="actions"><button type="button" class="primary" id="copyLogin">Copiar acceso</button><button type="button" id="closeLogin">Cerrar</button></div></dialog><h1>Suscripciones</h1><p>Elegí un estado para filtrar. Los próximos a vencer tienen hasta 72 horas de acceso y también cuentan como activos.</p><div id="summary" role="group" aria-label="Filtrar clientes por estado"></div>
 <details id="releases"><summary>Actualizaciones de PalaCelus TV</summary>
 <p id="currentRelease" role="status">Consultando…</p>
 <p>Primero subí el APK firmado a GitHub Releases de palacelus-web o a /actualizaciones/ en tu dominio. Pegá el enlace directo al archivo. El aviso se muestra al abrir el menú desde la versión 1.0.</p>
@@ -78,8 +78,8 @@ function showPartners(j){
  el('business').hidden=isSeller&&!j.account
  el('setupNotice').hidden=isSeller||owner
  el('partners').hidden=!owner
- el('pwNotice').hidden=!owner||!!j.customKey
- el('sellerPassword').disabled=!j.customKey
+ el('pwNotice').hidden=!owner||!!j.shortKey
+ el('sellerPassword').disabled=!j.shortKey
  el('downloadBox').hidden=!isSeller||!j.account
  el('wallet').hidden=!j.account
  if(j.account){
@@ -91,7 +91,7 @@ function showPartners(j){
   el('copyLogin').textContent='Copiar acceso'
   el('accessBox').showModal()
  }
- const fingerprint=JSON.stringify([j.customKey,j.resellers,j.ledger])
+ const fingerprint=JSON.stringify([j.shortKey,j.resellers,j.ledger])
  if(partnerCache===fingerprint)return
  partnerCache=fingerprint
  el('vendors').replaceChildren()
@@ -110,14 +110,14 @@ function showPartners(j){
   actions.append(btn(v.enabled?'Suspender cuenta':'Habilitar cuenta',()=>{
    if(confirm((v.enabled?'¿Cerrar las sesiones de @':'¿Habilitar a @')+v.user+'? Sus clientes conservan el servicio.'))admin({op:'estado',seller:v.id,enabled:!v.enabled})
   }),btn('Nueva clave',()=>{
-   if(j.customKey){
+   if(j.shortKey){
     keyTarget=v.id
     el('resetTitle').textContent='Nueva clave para @'+v.user
     el('nextPassword').value=''
     el('resetKey').showModal()
     return
    }
-   if(confirm('¿Invalidar la clave y cerrar las sesiones de @'+v.user+'?'))admin({op:'clave',seller:v.id})
+   alert('Aplicá la actualización de Activar clientes.cmd en Supabase para cambiar la clave.')
   }))
   card.append(actions);el('vendors').append(card)
  }
@@ -130,8 +130,8 @@ function showPartners(j){
 }
 let keyTarget=null
 function validKey(value){
- if(!value||value===value.trim()&&[...value].length>=10&&new TextEncoder().encode(value).length<=72)return true
- alert('Usá al menos 10 caracteres, hasta 72 bytes, sin espacios al principio ni al final.')
+ if(!value||/^[A-Za-z0-9]{6,10}$/.test(value)&&/[0-9]/.test(value))return true
+ alert('Usá de 6 a 10 caracteres, solo números o letras y números.')
  return false
 }
 el('cancelKey').onclick=()=>el('resetKey').close()
