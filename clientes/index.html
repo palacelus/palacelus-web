@@ -15,9 +15,11 @@
 <label for="pass">Contraseña</label><input type="password" id="pass" autocomplete="current-password" required><button class="primary">Ingresar</button></form></section>
 <main hidden id="dashboard"><section id="business" hidden>
 <div id="wallet" hidden></div>
-<details id="partners"><summary>Mis revendedores</summary>
+<div id="setupNotice" hidden><h2>Mis revendedores</h2><p>El servidor todavía no habilitó el registro. Ejecutá Activar clientes.cmd en la carpeta PalaCelus TV 1.0, pegá la actualización en Supabase y presioná Run. Después recargá esta página.</p></div>
+<details id="partners" open><summary>Mis revendedores</summary>
+<h2>Registrar revendedor</h2><p>Ingresá su nombre y elegí un usuario. Al crear la cuenta vas a ver la clave automática una sola vez.</p>
 <p>1 crédito equivale a 30 días. Cargá el saldo después de cobrar. Las pruebas no consumen créditos.</p><p><a href="?revendedor" target="_blank" rel="noopener">Abrir panel de revendedores</a></p>
-<form id="enroll"><input id="alias" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><button class="primary">Añadir revendedor</button></form>
+<form id="enroll"><input id="alias" autocomplete="off" required maxlength="60" placeholder="Nombre del revendedor" aria-label="Nombre del revendedor"><input id="handle" autocomplete="off" required pattern="[a-zA-Z0-9._\-]{3,40}" placeholder="Usuario sin espacios" aria-label="Usuario" title="De 3 a 40 letras, números, puntos, guiones o guiones bajos"><button class="primary">Crear cuenta y generar clave</button></form>
 <div id="vendors"></div></details>
 <details><summary>Movimientos de créditos</summary><p>Últimos 100 movimientos · Hora argentina</p><div id="ledger"></div></details>
 </section>
@@ -55,7 +57,8 @@ if(isSeller){
 }
 function showPartners(j){
  const owner=Array.isArray(j.resellers)
- el('business').hidden=!owner&&!j.account
+ el('business').hidden=isSeller&&!j.account
+ el('setupNotice').hidden=isSeller||owner
  el('partners').hidden=!owner
  el('wallet').hidden=!j.account
  if(j.account){
