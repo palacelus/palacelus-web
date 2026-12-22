@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#142344" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';connect-src https://epeyqrtnuqaydqbffihs.supabase.co;object-src 'none';base-uri 'none';form-action 'none'"
+    />
+    <title>Artear · Agenda compartida</title>
+    <link rel="stylesheet" href="./agenda.css" />
+    <script defer src="./agenda.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="mark" aria-hidden="true"
+          ><svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <rect x="4" y="2" width="17" height="20" rx="4" />
+            <circle cx="12.5" cy="9" r="2.6" />
+            <path d="M8 17c0-5 9-5 9 0M2 7h4M2 12h4M2 17h4" /></svg></span
+        >Artear<small>Agenda compartida</small>
+      </div>
+    </header>
+    <main>
+      <div class="head">
+        <h1>Contactos</h1>
+        <span id="count">— / 100</span
+        ><button id="add" class="primary" disabled>＋ Agregar número</button>
+      </div>
+      <p class="notice">
+        <b>Agenda pública.</b> Cualquiera con el enlace puede ver, editar y
+        quitar números. Cargá solo datos autorizados para compartir.
+      </p>
+      <div class="toolbar">
+        <input
+          type="search"
+          id="search"
+          aria-label="Buscar por nombre o número"
+          placeholder="Buscar por nombre o número"
+        /><button id="refresh">Actualizar</button>
+      </div>
+      <p role="alert" id="error"></p>
+      <p id="status" role="status">Cargando agenda…</p>
+      <div id="list"></div>
+      <noscript>Activá JavaScript para usar la agenda.</noscript>
+    </main>
+    <dialog id="modal" aria-labelledby="title">
+      <form>
+        <h2 id="title"></h2>
+        <div id="fields">
+          <label
+            >Número de teléfono<input
+              type="tel"
+              id="tel"
+              maxlength="35"
+              placeholder="Ej. +54 9 11 1234 5678"
+              required
+          /></label>
+          <label
+            >Nombre o referencia (opcional)<input
+              id="name"
+              maxlength="70"
+              placeholder="Ej. Producción"
+          /></label>
+        </div>
+        <p id="message"></p>
+        <p id="warning" role="alert"></p>
+        <div class="actions">
+          <button id="cancel" type="button">Cancelar</button
+          ><button type="submit" class="primary" id="ok">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

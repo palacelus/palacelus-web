@@ -1,0 +1,228 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f3f6fb;
+  color: #142344;
+  margin: 0;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+}
+header {
+  background: #142344;
+  color: white;
+}
+header > div,
+main {
+  width: min(940px, 92%);
+  margin: auto;
+}
+header > div,
+.head,
+.toolbar,
+.actions,
+article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header > div {
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 750;
+  padding: 19px 0;
+}
+.mark,
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #6be4d2;
+  color: #132848;
+}
+header small {
+  margin-left: auto;
+  font-size: 14px;
+  letter-spacing: 0;
+  color: #bccee8;
+  font-weight: 500;
+}
+main {
+  padding: 36px 0 80px;
+}
+h1,
+h2 {
+  margin: 0;
+  letter-spacing: -1px;
+}
+h1 {
+  font-size: clamp(26px, 4vw, 36px);
+}
+#count {
+  padding: 5px 12px;
+  font-weight: 700;
+  font-size: 14px;
+  background: #deebff;
+  border-radius: 18px;
+  color: #234b92;
+}
+#add {
+  margin-left: auto;
+}
+.notice,
+#status,
+#message {
+  color: #475978;
+  font-size: 14px;
+}
+.notice {
+  margin: 16px 0 24px;
+}
+button,
+input,
+a {
+  font: inherit;
+  color: inherit;
+}
+button,
+input,
+.actions a {
+  background: white;
+  border: 1px solid #ced9eb;
+  border-radius: 11px;
+  padding: 10px 14px;
+  min-height: 44px;
+  min-width: 0;
+}
+button,
+.actions a {
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover,
+.actions a:hover {
+  border-color: #1766df;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  background: #175bd8;
+  color: white;
+  border-color: transparent;
+}
+.danger,
+[role="alert"] {
+  color: #ae3041;
+}
+#ok.danger {
+  background: #ae3041;
+  color: white;
+}
+.toolbar input {
+  flex: 1;
+}
+#list {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px #192d5510;
+}
+article {
+  padding: 18px;
+  border-bottom: 1px solid #e1e8f3;
+}
+article:last-child {
+  border: 0;
+}
+.avatar {
+  border-radius: 50%;
+  background: #e9f1ff;
+  color: #2152a3;
+  font-weight: bold;
+}
+.info {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.info a {
+  display: block;
+  color: #295bad;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  gap: 7px;
+  justify-content: flex-end;
+}
+.actions a {
+  color: #11684e;
+  background: #e6faf2;
+  border-color: #c0efdb;
+}
+dialog {
+  width: min(440px, 94%);
+  color: inherit;
+  border: 0;
+  border-radius: 20px;
+  padding: 26px;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #09183099;
+}
+label {
+  display: block;
+  margin: 18px 0 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+label input {
+  margin-top: 6px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+}
+#warning:empty,
+#error:empty {
+  display: none;
+}
+@media (max-width: 650px) {
+  main {
+    padding-top: 22px;
+  }
+  #add,
+  article .actions {
+    width: 100%;
+  }
+  article .actions > * {
+    flex: 1;
+    text-align: center;
+    padding-inline: 6px;
+  }
+  article {
+    padding: 15px 12px;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .toolbar button {
+    padding: 10px;
+  }
+  .toolbar input {
+    padding: 10px;
+  }
+  header small {
+    font-size: 12px;
+  }
+  dialog {
+    padding: 20px;
+  }
+}
