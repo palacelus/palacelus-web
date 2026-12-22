@@ -226,3 +226,51 @@ label input {
     padding: 20px;
   }
 }
+
+fieldset {
+  margin: 18px 0 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+legend {
+  font-weight: 650;
+  font-size: 14px;
+  padding: 0;
+}
+.extensions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.extensions label {
+  margin-top: 7px;
+  font-size: 13px;
+  color: #475978;
+}
+.extensions input {
+  padding: 9px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.tags span {
+  color: #195052;
+  background: #e4f7f5;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 6px;
+  padding: 3px 8px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  dialog {
+    padding: 14px;
+  }
+  .extensions label {
+    font-size: 12px;
+  }
+}

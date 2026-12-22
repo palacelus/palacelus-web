@@ -1,5 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
+const extensions = [1, 2, 3].map((i) => $("ext" + i));
 const dialog = $("modal"),
   form = dialog.querySelector("form");
 let rows = [],
@@ -25,7 +26,10 @@ function render() {
     n = digits(q);
   const matches = rows.filter(
     (r) =>
-      normalize(r.nombre).includes(q) || (n && digits(r.telefono).includes(n)),
+      normalize(r.nombre).includes(q) ||
+      (n &&
+        (digits(r.telefono).includes(n) ||
+          r.internos?.some((ext) => ext.includes(n)))),
   );
   $("count").textContent = rows.length + " / 100";
   $("add").disabled = busy || !loaded || rows.length >= 100;
@@ -48,6 +52,11 @@ function render() {
     call.href = "tel:" + r.telefono;
     if (r.nombre) info.append(el("strong", r.nombre));
     info.append(call);
+    if (r.internos?.length) {
+      const tags = el("div", "", "tags");
+      for (const ext of r.internos) tags.append(el("span", "Int. " + ext));
+      info.append(tags);
+    }
     const num = digits(r.telefono);
     if (num.length >= 7) {
       const wa = el("a", "WhatsApp");
@@ -88,6 +97,10 @@ function openForm(op, r = null) {
       : "Agregar número";
   $("name").value = r?.nombre || "";
   $("tel").value = r?.telefono || "";
+  extensions.forEach((input, i) => {
+    input.value = r?.internos?.[i] || "";
+    input.disabled = remove;
+  });
   $("fields").hidden = remove;
   $("tel").required = !remove;
   $("message").textContent = remove
@@ -119,10 +132,11 @@ async function request(op = "listar") {
           version_actual: current?.revision || null,
           alias_publico: $("name").value.trim(),
           numero: $("tel").value.trim(),
+          extensiones: extensions.map((x) => x.value.trim()).filter(Boolean),
         }
       : { accion: "listar" };
     const res = await fetch(
-      "https://epeyqrtnuqaydqbffihs.supabase.co/rest/v1/rpc/artear_agenda",
+      "https://epeyqrtnuqaydqbffihs.supabase.co/rest/v1/rpc/artear_internos",
       {
         method: "POST",
         credentials: "omit",

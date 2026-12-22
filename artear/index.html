@@ -11,8 +11,8 @@
       content="default-src 'self';connect-src https://epeyqrtnuqaydqbffihs.supabase.co;object-src 'none';base-uri 'none';form-action 'none'"
     />
     <title>Artear · Agenda compartida</title>
-    <link rel="stylesheet" href="./agenda.css" />
-    <script defer src="./agenda.js"></script>
+    <link rel="stylesheet" href="./agenda.css?v=2" />
+    <script defer src="./agenda.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -47,8 +47,8 @@
         <input
           type="search"
           id="search"
-          aria-label="Buscar por nombre o número"
-          placeholder="Buscar por nombre o número"
+          aria-label="Nombre, número o interno"
+          placeholder="Nombre, número o interno"
         /><button id="refresh">Actualizar</button>
       </div>
       <p role="alert" id="error"></p>
@@ -74,6 +74,30 @@
               maxlength="70"
               placeholder="Ej. Producción"
           /></label>
+          <fieldset>
+            <legend>Internos opcionales</legend>
+            <div class="extensions">
+              <label
+                >Interno 1<input
+                  id="ext1"
+                  inputmode="numeric"
+                  pattern="[0-9]+"
+                  autocomplete="off" /></label
+              ><label
+                >Interno 2<input
+                  id="ext2"
+                  inputmode="numeric"
+                  pattern="[0-9]+"
+                  autocomplete="off" /></label
+              ><label
+                >Interno 3<input
+                  id="ext3"
+                  inputmode="numeric"
+                  pattern="[0-9]+"
+                  autocomplete="off"
+              /></label>
+            </div>
+          </fieldset>
         </div>
         <p id="message"></p>
         <p id="warning" role="alert"></p>
