@@ -21,6 +21,34 @@ function el(type, text, css) {
   if (css) item.className = css;
   return item;
 }
+function contactLink(label, kind, number) {
+  const link = el("a", label, kind);
+  link.setAttribute("aria-label", label + " · " + number);
+  const ns = "http://www.w3.org/2000/svg",
+    svg = document.createElementNS(ns, "svg"),
+    path = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "19");
+  svg.setAttribute("height", "19");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute(
+    "d",
+    kind === "dial"
+      ? "M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"
+      : "M4 17a9.5 9.5 0 1 1 3 3l-5 2Z M8 10h8M8 14h5",
+  );
+  for (const [k, v] of Object.entries({
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.8",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  }))
+    path.setAttribute(k, v);
+  svg.append(path);
+  link.prepend(svg);
+  return link;
+}
 function render() {
   const q = normalize($("search").value),
     n = digits(q);
@@ -57,14 +85,24 @@ function render() {
       for (const ext of r.internos) tags.append(el("span", "Int. " + ext));
       info.append(tags);
     }
+    const dial = contactLink("Llamar", "dial", r.telefono);
+    dial.href = call.href;
+    buttons.append(dial);
     const num = digits(r.telefono);
     if (num.length >= 7) {
-      const wa = el("a", "WhatsApp");
+      const wa = contactLink("WhatsApp", "whatsapp", r.telefono);
       wa.href =
-        "https://wa.me/" + (r.telefono.length === 10 ? "549" : "") + num;
+        "https://wa.me/" +
+        (!r.telefono.startsWith("+") && num.length === 10 ? "549" : "") +
+        num;
       wa.target = "_blank";
       wa.rel = "noreferrer";
       buttons.append(wa);
+    } else {
+      const unavailable = contactLink("WhatsApp", "whatsapp", r.telefono);
+      unavailable.setAttribute("aria-disabled", "true");
+      unavailable.title = "Falta el número completo para WhatsApp";
+      buttons.append(unavailable);
     }
     for (const op of ["editar", "quitar"]) {
       const btn = el(
