@@ -1,3 +1,16 @@
-<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; manifest-src 'self' blob:; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://epeyqrtnuqaydqbffihs.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#091d38"><meta name="robots" content="noindex,nofollow"><title>PalaCelus Gestión · Acceso</title><link rel="icon" href="/gestion/marca.svg"><link rel="manifest" href="/gestion/gestion.webmanifest">  <script type="module" crossorigin src="/gestion/assets/index-BirjpazS.js"></script>
-  <link rel="stylesheet" crossorigin href="/gestion/assets/index-Cvh2fX1z.css">
-</head><body><div id="root"></div></body></html>
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Seguimiento · DorApp</title><script>(() => {
+  const source = new URL(location.href);
+  const tracking = source.pathname.startsWith('/seguimiento/');
+  const target = new URL(tracking ? 'https://seguimiento.dorapp.com.ar/seguimiento/' : 'https://app.dorapp.com.ar/gestion/');
+  if (tracking) {
+    if (/^#[a-zA-Z0-9_-]{1,256}$/.test(source.hash)) target.hash = source.hash;
+  } else {
+    for (const key of ['catalogo','orden','reservar','recuperar']) {
+      if (source.searchParams.has(key)) {
+        target.searchParams.set(key,source.searchParams.get(key));
+        break;
+      }
+    }
+  }
+  location.replace(target.href);
+})();</script></head><body><p>Ahora usamos DorApp. <a href="https://seguimiento.dorapp.com.ar/seguimiento/">Continuar a seguimiento</a></p></body></html>
